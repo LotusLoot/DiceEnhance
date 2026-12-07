@@ -315,6 +315,17 @@ body{padding-block:14px 32px}
 .tabs button[data-tab="t-log"]::before{content:"📜"}
 .tabs button[data-tab="t-dim"]::before{content:"🌌"}
 .tabs button[hidden]{display:none!important}
+.rkbox{border-color:#e8b94e;background:linear-gradient(180deg,rgba(232,185,78,.1),rgba(0,0,0,.12));margin-bottom:12px}
+.rkrow{display:grid;grid-template-columns:1fr auto auto;gap:6px}.rkrow button{padding:8px 12px;font-size:.9rem}
+.rknick{min-width:0;font:inherit;font-size:1rem;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--board);color:var(--ink)}
+.chips.rk3{grid-template-columns:repeat(3,1fr)}
+.rklist{list-style:none;margin:0;padding:0;display:grid;gap:4px;max-height:420px;overflow:auto}
+.rklist li{display:grid;grid-template-columns:2.2em 1fr auto;gap:8px;align-items:center;padding:7px 10px;border-radius:10px;background:var(--board);border:1px solid var(--line);font-size:.9rem}
+.rklist li i{font-style:normal;text-align:center;font-family:var(--display);color:var(--muted)}
+.rklist li b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rklist li span{color:var(--gold);font-variant-numeric:tabular-nums;font-size:.84rem;white-space:nowrap}
+.rklist li.me{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset;background:rgba(232,185,78,.1)}
+.rklist li.rkempty{grid-template-columns:1fr;color:var(--muted);text-align:center}
 .dimhead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .dimhead b{font-family:var(--display);font-weight:400;font-size:1.15rem;color:#d8c8ff}.dimhead .eth{font-family:var(--display);font-size:1.25rem;color:#8ad8ff}
 .dimsec{border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:10px;background:linear-gradient(180deg,rgba(140,120,255,.06),transparent)}
@@ -985,6 +996,10 @@ body{padding-bottom:90px}
   </section>
 
   <section class="panel" id="t-goal" hidden>
+    <div class="subcard rkbox"><div class="row between"><span class="subhead">🏅 랭킹</span><span class="label" id="rkMe"></span></div>
+      <div class="rkrow"><input id="rkNick" class="rknick" maxlength="12" placeholder="닉네임 (12자까지)"><button class="btn-ghost" id="rkSave">이름 저장</button><button class="btn-ghost" id="rkRefresh">↻</button></div>
+      <div class="chips rk3" id="rkTabs"><button data-rk="prog" aria-pressed="true">🧭 진행도</button><button data-rk="rolls" aria-pressed="false">🎲 굴린 횟수</button><button data-rk="gold" aria-pressed="false">💰 골드</button></div>
+      <ol class="rklist" id="rkList"></ol><p class="hint" id="rkMsg">도전 탭을 열면 랭킹을 불러와요</p></div>
 
     <div class="row between"><span class="label">🏺 유물 도감 · 1세계 각 단계를 끝내면 얻고, 균열에서 힘을 줘요</span><span class="label" id="relCount"></span></div>
     <div class="relics" id="relics"></div>
@@ -1156,6 +1171,7 @@ const isRitual = L => S.world !== 2 && S.world !== 3 && S.world !== 4 && (L === 
 const TARGETS = [3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,12, 0, 7,8,8,9,9,10,10,11,11, 0, 8,8,9,9,10,10,11,11,12, 0,0,0,0,0,0,0,0,0,0,0, 9,9,10,10,11,11,12,12,13, 0, 8,9,9,10,10,11,11,12,12, 0, 7,8,8,9,9,10,10,11,11, 0, 7,7,7,7,7,7,7,7,7, 0, 7,7,7,7,7,7,7,7,7, 0, 9,9,10,10,10,11,11,11,12, 0, 10,10,11,11,11,12,12,13,13, 0, 11,11,12,12,12,13,13,14,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14];
 /* =================== 업데이트 로그 (새 것이 위) =================== */
 const UPDATES = [
+  {v: '6.6', t: '🏅 랭킹', it: ['🏆 도전 탭 맨 위에 랭킹이 생겼어요 · 🧭 진행도 · 🎲 굴린 횟수 · 💰 골드 (각 상위 50명)', '닉네임을 정해 이름 저장을 누르면 그 이름으로 올라가요 · 기록은 자동으로 올라가요', '진행도는 1세계 · 균열 · 2세계 · 환생 세계에서 올라간 최고 단계를 합쳐 매겨요 (환생 세계는 3배)', '깃허브 사이트에서는 모두가 같은 랭킹을 봐요']},
   {v: '6.5.1', t: '환생 세계에서도 강화 외형 고르기', it: ['외형 탭의 강화 외형 고르기가 환생 세계에서도 돼요 · 올라가 본 단계(선율 · 도서관 · 설국 · 팽이) 모습을 골라 쓸 수 있어요', '배경 · 굴림 모션 · 판정 주사위 모양(팽이 포함)도 고른 모습을 따라가요 · 판정과 골드는 실제 단계 그대로']},
   {v: '6.5', t: '환생 세계 굴림 모션 대폭 강화', it: ['공통: 빠르게 움직일 때 주사위 잔상 · 굴리기 전 빛이 모여드는 준비 동작 · 착지 순간 속도선과 화면 번쩍임 · 둘레가 어두워지는 충격', '선율: 튈 때마다 주사위를 감싼 금빛 오선 고리에 음표가 하나씩 켜지고, 높이 뛸 때 고리가 빙글빙글 돌며 음표가 솟음 → 착지하면 음표가 사방으로 흩어지고 무대 조명이 빛기둥을 쏘며 커튼이 출렁여요', '도서관: 주사위 위로 빛의 책이 펼쳐져 책장이 넘어가고, 둘레를 금빛 · 보랏빛 글자가 돌다가 → 책이 탁 닫히며 착지 · 글자가 흩어지고 촛불이 확 타올라요', '설국: 미끄러진 자리에 빛나는 서리 자국이 남고, 콩콩 튈 때마다 얼음 가시가 솟고 → 착지하면 얼음 가시가 둥글게 솟아오르며 화면이 푸르게 얼어붙고 눈보라가 치솟아요', '팽이: 발사 전 빛 고리로 힘을 모으고, 돌 때 잔상 · 바람 고리 · 바닥을 긁는 불꽃, 비틀거릴 때 빛이 일렁이고 멈추는 순간 번쩍']},
   {v: '6.4.1', t: '저장 · 표시 고침', it: ['Claude 앱 안에서 계정 백업을 불러올 때 새로고침이 계속 되풀이되던 문제 고침', '1분마다 예비 저장 · 저장이 안 될 때 경고', '1세계가 아닌 세계에서 마지막 단계에 도달하면 강화 버튼에 「1세계 완주 · 천공 주사위」가 잘못 뜨던 문제 고침']},
@@ -15867,7 +15883,55 @@ buildShop();
 if (S.autoOwned && S.auto) setAuto(true);
 render();
 requestAnimationFrame(loop);
+/* =================== 🏅 랭킹: 깃허브 사이트는 파이어베이스, 안 되면 Claude 안의 공유 저장소 =================== */
+const RK = {cfg: {apiKey: 'AIzaSyAELC-LnihAsgISIST1AOTZxJsoqpXE0rI', authDomain: 'bbatta-attadd.firebaseapp.com', databaseURL: 'https://bbatta-attadd-default-rtdb.asia-southeast1.firebasedatabase.app', projectId: 'bbatta-attadd'},
+  path: 'diceRank', mode: null, uid: null, fb: null, cdb: null, tab: 'prog', rows: [], last: '', tm: 0, busy: false, err: '', starting: null, loaded: 0};
+const rkBest = w => (S.world || 1) === w ? S.best : ((S.wSave && S.wSave[w] && S.wSave[w].best) || 0);
+const rkGoldAll = () => { let g = 0; [1, 2, 3, 4].forEach(w => { g += (S.world || 1) === w ? S.gold : ((S.wSave && S.wSave[w] && S.wSave[w].gold) || 0); }); return g; };
+function rkLabel(){ const b4 = rkBest(4), b3 = rkBest(3), b2 = rkBest(2), b1 = rkBest(1);
+  if (b4 > 0 || (S.wSave && S.wSave[4]) || S.world === 4) return '환생 · ' + (b4 > W4C3 ? `팽이 +${b4 - W4C3}` : b4 > W4C2 ? `설국 +${b4 - W4C2}` : b4 > W4C1 ? `서고 +${b4 - W4C1}` : `선율 +${b4}`);
+  if (b3 > 0 || S.world === 3) return '2세계 · ' + (b3 > W3C1 ? `보석 +${b3 - W3C1}` : `네온 +${b3}`);
+  if (b2 > 0 || S.world === 2) return `균열 +${b2}`;
+  return `1세계 +${b1}`; }
+function rkMine(){ return {nick: (S.nick || '').slice(0, 12) || ('주사위꾼' + String(RK.uid || '0000').replace(/[^0-9a-zA-Z]/g, '').slice(-4)), prog: rkBest(1) + rkBest(2) + rkBest(3) + rkBest(4)*3, label: rkLabel(), rolls: S.rolls || 0, gold: Math.min(1e300, rkGoldAll()), at: Date.now()}; }
+const rkLoad = src => new Promise((ok, no) => { const s2 = document.createElement('script'); s2.src = src; s2.onload = ok; s2.onerror = no; document.head.appendChild(s2); });
+const rkTimeout = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), ms))]);
+function rkStart(){ if (RK.starting) return RK.starting; RK.starting = (async () => {
+  // 1) 파이어베이스 (깃허브 사이트) — 같은 랭킹을 모두가 봄
+  try {
+    if (!window.firebase){ const V = 'https://cdn.jsdelivr.net/npm/firebase@10.12.2/'; await rkTimeout(rkLoad(V + 'firebase-app-compat.js'), 8000); await rkTimeout(Promise.all([rkLoad(V + 'firebase-auth-compat.js'), rkLoad(V + 'firebase-database-compat.js')]), 8000); }
+    const app = firebase.apps.find(a => a.name === 'dice') || firebase.initializeApp(RK.cfg, 'dice'), au2 = app.auth();
+    const cred = au2.currentUser ? {user: au2.currentUser} : await rkTimeout(au2.signInAnonymously(), 8000);
+    RK.uid = cred.user.uid; RK.fb = app.database(); await rkTimeout(RK.fb.ref(RK.path).limitToFirst(1).get(), 8000); RK.mode = 'fb'; return; } catch(e){ RK.err = String(e && (e.code || e.message) || e); }
+  // 2) Claude 안: 아티팩트 공유 저장소
+  try { const c = window.claude; if (c && c.use){ const [db, u] = await Promise.all([c.use('db'), c.use('user')]); if (db && u){ RK.uid = await u.id(); RK.cdb = db; RK.mode = 'claude'; RK.err = ''; return; } } } catch(e){ RK.err = String(e && (e.code || e.message) || e); }
+  RK.mode = 'none'; })(); return RK.starting; }
+async function rkPush(force){ await rkStart(); if (RK.mode === 'none' || !RK.uid || RK.busy) return; const m = rkMine(), key = [m.nick, m.prog, m.label, m.rolls, Math.round(Math.log10(m.gold + 1)*20)].join('|'); if (!force && key === RK.last) return;
+  RK.busy = true; try { if (RK.mode === 'fb') await RK.fb.ref(RK.path + '/' + RK.uid).set(m); else await RK.cdb.doc('rank/' + RK.uid).set(m); RK.last = key; } catch(e){ RK.err = String(e && (e.code || e.message) || e); } RK.busy = false; }
+const rkSoon = () => { clearTimeout(RK.tm); RK.tm = setTimeout(() => rkPush(false), 20000); };
+async function rkPull(){ await rkStart(); const f = RK.tab; $('rkMsg').textContent = '불러오는 중…';
+  try { let rows = [];
+    if (RK.mode === 'fb'){ const snap = await rkTimeout(RK.fb.ref(RK.path).orderByChild(f).limitToLast(50).get(), 10000); snap.forEach(ch => { rows.push(Object.assign({id: ch.key}, ch.val())); }); }
+    else if (RK.mode === 'claude'){ const q = await rkTimeout(RK.cdb.collection('rank').orderBy(f, 'desc').limit(50).get(), 10000); rows = q.docs.map(d => Object.assign({id: d.id}, d.data())); }
+    else { $('rkMsg').textContent = '랭킹 서버에 연결하지 못했어요' + (RK.err ? ` (${RK.err})` : ''); rkDraw([]); return; }
+    rows = rows.filter(r => r && typeof r[f] === 'number').sort((a, b) => b[f] - a[f]); RK.rows = rows; RK.loaded = Date.now(); rkDraw(rows);
+    $('rkMsg').textContent = `${RK.mode === 'fb' ? '🌐 모든 사람 랭킹' : '🔒 Claude 안 랭킹 (이 게임 링크로 들어온 사람끼리)'} · 상위 ${rows.length}명`;
+  } catch(e){ const code = String(e && (e.code || e.message) || e); $('rkMsg').textContent = /permission|PERMISSION/i.test(code) ? '랭킹 서버가 막혀 있어요 (파이어베이스 규칙에 diceRank 허용 필요)' : `랭킹을 못 불러왔어요 (${code})`; } }
+function rkDraw(rows){ const ol = $('rkList'), f = RK.tab; ol.textContent = ''; const fmt = r => f === 'gold' ? fmtK(r.gold) + ' 골드' : f === 'rolls' ? fmtK(r.rolls) + '번' : String(r.label || '');
+  if (!rows.length){ const li = document.createElement('li'); li.className = 'rkempty'; li.textContent = '아직 아무도 없어요'; ol.appendChild(li); }
+  rows.forEach((r, i) => { const li = document.createElement('li'); if (r.id === RK.uid) li.className = 'me'; const n = document.createElement('i'); n.textContent = i < 3 ? ['🥇', '🥈', '🥉'][i] : String(i + 1); const b = document.createElement('b'); b.textContent = String(r.nick || '이름 없음').slice(0, 12); const sm = document.createElement('span'); sm.textContent = fmt(r); li.append(n, b, sm); ol.appendChild(li); });
+  const mi = rows.findIndex(r => r.id === RK.uid); $('rkMe').textContent = mi >= 0 ? `내 순위 ${mi + 1}위` : '50위 밖이에요'; }
+function rkOpen(){ $('rkNick').value = S.nick || ''; rkPush(false).then(rkPull); }
+$('rkTabs').addEventListener('click', e => { const b = e.target.closest('[data-rk]'); if (!b) return; RK.tab = b.dataset.rk; $('rkTabs').querySelectorAll('[data-rk]').forEach(x => x.setAttribute('aria-pressed', x === b)); rkDraw([]); rkPull(); });
+$('rkSave').addEventListener('click', async () => { const v = $('rkNick').value.replace(/[<>&"'`\\]/g, '').trim().slice(0, 12); if (!v){ $('rkMsg').textContent = '닉네임을 적어 주세요'; return; } S.nick = v; save(); $('rkMsg').textContent = '저장 중…'; await rkPush(true); rkPull(); SFX.coin(); });
+$('rkRefresh').addEventListener('click', () => { rkPush(false).then(rkPull); });
+document.querySelectorAll('.tabs button[data-tab="t-goal"]').forEach(t => t.addEventListener('click', rkOpen));
+setTimeout(() => rkPush(false), 6000); addEventListener('pagehide', () => rkPush(false)); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') rkPush(false); });
+setInterval(() => rkPush(false), 120000);
+
+
 })();
+
 </script>
 
 
