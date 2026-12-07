@@ -1187,6 +1187,7 @@ const isRitual = L => S.world !== 2 && S.world !== 3 && S.world !== 4 && (L === 
 const TARGETS = [3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,12, 0, 7,8,8,9,9,10,10,11,11, 0, 8,8,9,9,10,10,11,11,12, 0,0,0,0,0,0,0,0,0,0,0, 9,9,10,10,11,11,12,12,13, 0, 8,9,9,10,10,11,11,12,12, 0, 7,8,8,9,9,10,10,11,11, 0, 7,7,7,7,7,7,7,7,7, 0, 7,7,7,7,7,7,7,7,7, 0, 9,9,10,10,10,11,11,11,12, 0, 10,10,11,11,11,12,12,13,13, 0, 11,11,12,12,12,13,13,14,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14];
 /* =================== 업데이트 로그 (새 것이 위) =================== */
 const UPDATES = [
+  {v: '6.8.1', t: '빛의 연구소 더 화려하게', it: ['배경: 주사위를 감싸는 기울어진 홀로그램 고리 · 바닥에서 솟는 빛기둥 · 떠오르는 데이터 조각 (단계가 오를수록 많아짐)', '굴림: 거울 여섯 개 · 반사되는 곳마다 섬광 · 떠오를 때와 착지할 때 바닥에서 빛기둥이 숲처럼 솟아요', '+80 광자핵: 주사위에서 돌아가는 레이저 우리 · 육각 빛 방패 · 폭발 때 빛기둥 70개와 빛 파편', '빛 반사 퍼즐: 맞추는 순간 수정이 터지고 빛 경로가 굵게 일렁여요']},
   {v: '6.8', t: '🔦 환생 세계 6장 「빛의 연구소」 · 강화 기믹 「빛 반사 퍼즐」', it: ['천화(+70) 다음 강화로 6장이 열려요 · 연구소 +1 ~ +10', '강화 기믹: 강화를 누르면 격자 위에 거울 퍼즐이 떠요 · 거울을 눌러 / ↔ \\ 로 돌려서 왼쪽 발사대의 빛을 수정에 맞추세요', '맞추면 판정 보너스 +3, 빨리 맞출수록 최대 +5 · 시간 절반 안에 최소 손으로 맞추면 「완벽」 성공 시 두 단계', '시간과 누를 수 있는 손 수가 정해져 있어서 아무 데나 막 누르면 거의 안 풀려요 · 단계가 오를수록 꺾이는 곳이 많아지고 시간이 줄어요', '단계: 렌즈 → 광섬유 → 홀로그램 → 레이저 → 플라스마 → 광자핵', '배경: 천장 조명 · 홀로그램 화면 · 돌아가는 프리즘 · 쓸고 지나가는 레이저 · 빛나는 격자 바닥', '굴림 「광선 반사」: 양쪽 빛이 떠 있는 거울에 꺾여 주사위로 모여 빛기둥에 실어 띄우고, 떨어지면 격자 바닥에 빛 물결', '+80 전용 모션 「광자핵」: 불이 꺼지고 발사대 열둘이 하나씩 켜지며 빛을 모으다 → 주사위가 작은 별처럼 하얗게 터지며 십자 섬광 · 빛줄기가 하나씩 거둬져요']},
   {v: '6.7', t: '🎆 환생 세계 5장 「불꽃 축제」', it: ['폭풍의 왕(+60) 다음 강화로 5장이 열려요 · 축제 +1 ~ +10 · 다시 8면체 주사위', '단계: 폭죽 → 등불 → 은빛 불꽃 → 금빛 국화 → 홍염 → 천화 (면에서 불꽃이 터지고 심지가 타요)', '배경: 강가 마을의 밤 · 강물에 떠가는 등불 · 단계가 오를수록 자주 터지는 먼 불꽃놀이 (강물에도 비쳐요) · 등불 뗏목 무대', '굴림 「점화」: 심지가 타들어 오다 주사위가 불꽃 포탄처럼 솟구쳐 하늘에서 국화 · 고리 · 반짝이로 터지고, 떨어져 내려앉으며 분수 불꽃', '+70 전용 모션 「천화」: 강이 어두워지고 양쪽 강둑에서 포탄이 점점 빠르게 솟아 국화 · 버들 · 고리 · 지지직 반짝이로 터지다 → 주사위가 빛을 빨아들여 거대한 겹꽃 불꽃(금빛 → 붉은 → 반짝이)으로 하늘을 덮고 → 금빛 버들 비 · 풍등이 하늘로 떠올라요', '환생 세계에서 1세계 각성 연출(무한 고리 등)이 끼어들던 문제를 막았어요']},
   {v: '6.6', t: '🏅 랭킹', it: ['🏆 도전 탭 맨 위에 랭킹이 생겼어요 · 🧭 진행도 · 🎲 굴린 횟수 · 💰 골드 (각 상위 50명)', '닉네임을 정해 이름 저장을 누르면 그 이름으로 올라가요 · 기록은 자동으로 올라가요', '진행도는 1세계 · 균열 · 2세계 · 환생 세계에서 올라간 최고 단계를 합쳐 매겨요 (환생 세계는 3배)', '깃허브 사이트에서는 모두가 같은 랭킹을 봐요']},
@@ -6055,6 +6056,9 @@ function w4kBack(){ const X = die.x, Y = die.y - die.h - A*.35;
 /* =================== 환생 세계 6장 「빛의 연구소」 +71~+80 · 강화 기믹: 빛 반사 퍼즐 =================== */
 const W4L = {pulse: -1, on: false, dark: 0, em: [], core: 0, flare: 0, beams: 0, mir: []};
 const w4lCol = () => { const st = W4STY[(mat(VL()) || {}).name]; return st === 'laser' ? '255,70,80' : st === 'plasma' ? '200,140,255' : st === 'photon' ? '255,240,200' : st === 'holo' ? '120,240,255' : st === 'fiber' ? '120,200,255' : '200,230,255'; };
+W4L.cols = []; W4L.cage = 0; W4L.hex = 0;
+function w4lColumns(n, X, sy, spread, col){ for (let i = 0; i < n; i++){ const an = Math.random()*Math.PI*2, r = Math.random()*spread; W4L.cols.push({x: X + Math.cos(an)*r, y: sy + Math.sin(an)*r*.3, h: 80 + Math.random()*220, t: perf + Math.random()*300, dur: 700 + Math.random()*500, col: col || (Math.random() < .25 ? '255,90,100' : '170,230,255')}); } if (W4L.cols.length > 160) W4L.cols.splice(0, W4L.cols.length - 160); }
+function w4lColDraw(){ if (!W4L.cols.length) return; cx.save(); cx.globalCompositeOperation = 'lighter'; W4L.cols.forEach(c => { const e = (perf - c.t)/c.dur; if (e < 0 || e > 1) return; const al = e < .2 ? e/.2 : 1 - (e - .2)/.8, h = c.h*(e < .2 ? e/.2 : 1), gg = cx.createLinearGradient(0, c.y, 0, c.y - h); gg.addColorStop(0, `rgba(${c.col},${.7*al})`); gg.addColorStop(1, `rgba(${c.col},0)`); cx.fillStyle = gg; cx.fillRect(c.x - 3, c.y - h, 6, h); cx.fillStyle = `rgba(255,255,255,${.8*al})`; cx.fillRect(c.x - .8, c.y - h*.8, 1.6, h*.8); orbNeb(c.x, c.y, 14, c.col, .5*al); }); cx.restore(); W4L.cols = W4L.cols.filter(c => perf - c.t < c.dur); }
 function w4Beam(x0, y0, x1, y1, col, w = 1, al = 1){ cx.save(); cx.globalCompositeOperation = 'lighter'; cx.lineCap = 'round'; [[9*w, .14], [3.4*w, .5], [1.2*w, 1]].forEach(([lw, a], k) => { cx.strokeStyle = k === 2 ? `rgba(255,255,255,${a*al})` : `rgba(${col},${a*al})`; cx.lineWidth = lw; cx.beginPath(); cx.moveTo(x0, y0); cx.lineTo(x1, y1); cx.stroke(); }); cx.restore(); }
 function w4Sky6(){
   const t = perf, X = die.x, sy = die.y + A*.62, hz = sy - 50, lv = Math.min(1, Math.max(0, (VL() - W4C5)/(W4C6 - W4C5))), dk = W4L.on ? W4L.dark : 0, lt = 1 - dk*.85, C = w4lCol();
@@ -6078,6 +6082,13 @@ function w4Sky6(){
     cx.restore(); }
   // 발판: 빛 방출 패드
   cx.save(); cx.translate(X, sy + 4); cx.scale(1, .3); cx.globalCompositeOperation = 'lighter'; for (let k = 0; k < 3; k++){ cx.strokeStyle = `rgba(${C},${(.7 - k*.18)})`; cx.lineWidth = 3 - k; cx.setLineDash([A*.5, A*.2]); cx.lineDashOffset = t*.05*(k%2 ? 1 : -1); cx.beginPath(); cx.arc(0, 0, A*(2.2 + k*.45), 0, Math.PI*2); cx.stroke(); } cx.setLineDash([]); orbNeb(0, 0, A*2.4, C, .3); cx.restore();
+  // 떠오르는 데이터 조각
+  cx.save(); cx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 24 + Math.round(lv*30); i++){ const r3 = rng(i*29 + 5), u = ((t*.00008*(1 + r3()) + r3())%1), x = 60 + r3()*780, y = H - u*(H - 40); cx.fillStyle = `rgba(${C},${(1 - u)*.6*lt})`; cx.fillRect(x, y, 3 + r3()*4, 2); } cx.restore();
+  // 바닥에서 가끔 솟는 빛기둥
+  if (Math.random() < .03 + lv*.06) w4lColumns(1, 450, sy + 30, 420);
+  w4lColDraw();
+  // 주사위를 둘러싼 기울어진 홀로그램 고리 셋
+  { const Yc = die.y - die.h - A*.35; cx.save(); cx.globalCompositeOperation = 'lighter'; [[2.3, .35, .0009, 0], [2.7, .3, -.0007, .5], [3.1, .25, .0005, 1]].forEach(([r2, sq, sp, ph], k) => { if (k > 0 && lv < k*.3) return; cx.save(); cx.translate(X, Yc + 6); cx.rotate(Math.sin(t*.0006 + ph)*.25); cx.scale(1, sq); cx.strokeStyle = `rgba(${C},${.45*lt})`; cx.lineWidth = 2; cx.setLineDash([A*.5, A*.18, A*.1, A*.18]); cx.lineDashOffset = t*sp*200; cx.beginPath(); cx.arc(0, 0, A*r2, 0, Math.PI*2); cx.stroke(); cx.restore(); }); cx.setLineDash([]); cx.restore(); }
   if (W4L.on || W4L.beams > .01) w4lBack();
   cx.restore();
 }
@@ -6085,18 +6096,18 @@ function w4Sky6(){
 function stepW4Roll6(a){
   const t = Math.min(1, (perf - a.t0)/a.dur), cl = v => Math.max(0, Math.min(1, v)), ease = u => u < .5 ? 4*u*u*u : 1 - Math.pow(-2*u + 2, 3)/2, C = w4lCol();
   const X = () => die.x, CY = () => die.y - die.h - A*.35;
-  if (!a.i6){ a.i6 = 1; W4L.mir = [0, 1, 2, 3].map(k => ({a: k*Math.PI/2 + Math.random(), r: A*2.6})); }
+  if (!a.i6){ a.i6 = 1; W4L.mir = [0, 1, 2, 3, 4, 5].map(k => ({a: k*Math.PI/3 + Math.random()*.4, r: A*(2.4 + (k%2)*.6)})); w4Converge(die.x, die.y - A*.4, 26, w4lCol(), 240); }
   die.x = a.x0 + (450 - a.x0)*ease(cl(t/.15)); die.y = a.y1;
   W4L.beams = t < .05 ? cl(t/.05) : t < .6 ? 1 : t < .64 ? 1 - cl((t - .6)/.04) : 0; W4L.rb = 1;
   if (t < .15) die.h = 0; else if (t < .3) die.h = 150*ease(cl((t - .15)/.15)); else if (t < .6) die.h = 150 + Math.sin((t - .3)*20)*6; else if (t < .76) die.h = 150*(1 - Math.pow(cl((t - .6)/.16), 2)); else if (t < .86) die.h = 20*Math.sin(cl((t - .76)/.1)*Math.PI); else die.h = 0;
-  if (t >= .15 && !a.up){ a.up = 1; tone(440, .3, 'sine', .02, 1760); w4Lines(X(), die.y + A*.5, 12, C, 8, 30); }
+  if (t >= .15 && !a.up){ a.up = 1; tone(440, .3, 'sine', .02, 1760); w4Lines(X(), die.y + A*.5, 20, C, 10, 40); w4lColumns(10, X(), die.y + A*.62, A*2, C); flash = {c: C, a: .25}; }
   if (t > .15 && t < .6 && perf - (a.tk || 0) > 140){ a.tk = perf; tone(1200 + Math.random()*800, .04, 'sine', .006); }
   if (die.h > 8) w4Hist();
   const er = t < .72 ? ease(cl(t/.72))*.6 : .6 + .4*ease(cl((t - .72)/.05));
   die.rx = a.rx0 + (TARGET[a.pip][0] - a.rx0)*er; die.ry = a.ry0 + (TARGET[a.pip][1] - a.ry0)*er; die.rz = (TARGET[a.pip][2] || 0)*er;
   if (t >= .6 && !a.cut){ a.cut = 1; tone(880, .2, 'sine', .015, 220); }
   if (t >= .76 && !a.ld){ a.ld = 1; const YY = die.y + A*.4; W4S.stamp = perf; W4L.pulse = perf; shake = 24*juice(); hitstop(130); punch(.15); die.sq = .26; w4Impact(X(), YY - 10, C, 1);
-    for (let i = 0; i < 3; i++) ring(X(), YY + 8, i%2 ? 'rgba(255,255,255,' : `rgba(${C},`, 6 + i*3.5, 40 + i*12, true); tone(80, .12, 'sine', .12); [1319, 1760, 2637].forEach((f2, k) => tone(f2, .3, 'sine', .014, null, k*.05)); }
+    for (let i = 0; i < 3; i++) ring(X(), YY + 8, i%2 ? 'rgba(255,255,255,' : `rgba(${C},`, 6 + i*3.5, 40 + i*12, true); tone(80, .12, 'sine', .12); [1319, 1760, 2637].forEach((f2, k) => tone(f2, .3, 'sine', .014, null, k*.05)); w4lColumns(26, X(), die.y + A*.62, A*5, C); burst(X(), YY, 50, '#e8f6ff', 9, {type: 'spark', g: .05}); }
   if (die.h > 10 && Math.random() < .5) trailFx();
   if (t >= 1){ W4L.beams = 0; W4L.rb = 0; land(); }
 }
@@ -6110,10 +6121,11 @@ function stepW4fRoll6(a){
   // 발사대가 하나씩 켜짐
   W4L.em.forEach((e, k) => { const on = cl((t - (.1 + k*.035))/.02), off = t > .74 ? cl((t - (.74 + (11 - k)*.012))/.02) : 0; if (on > 0 && !e.fired){ e.fired = 1; tone(392*Math.pow(2, k/12), .18, 'sine', .02); tone(98, .08, 'sine', .05); } e.on = on*(1 - off); });
   if (t < .1) die.h = 90*ease(cl(t/.1)); else if (t < .56) die.h = 90 + 40*cl((t - .1)/.46) + Math.sin((t - .1)*20)*5; else if (t < .62) die.h = 130 + 20*cl((t - .56)/.06); else if (t < .8) die.h = 150*(1 - Math.pow(cl((t - .62)/.18), 2)); else if (t < .86){ const u = (t - .8)/.06; die.h = 22*4*u*(1 - u); } else die.h = 0;
+  W4L.cage = t < .3 ? 0 : t < .6 ? cl((t - .3)/.06) : t < .64 ? 1 - cl((t - .6)/.04) : 0; W4L.hex = t < .38 ? 0 : t < .62 ? cl((t - .38)/.08) : 0; if (t > .3 && t < .6 && Math.random() < .2) w4lColumns(1, 450, a.y1 + A*.62 + 30, 420);
   W4L.core = t < .5 ? cl((t - .2)/.3)*.6 : t < .62 ? .6 + .4*cl((t - .5)/.12) : t < .66 ? 1 : Math.max(0, 1 - (t - .66)/.12);
   if (t > .5 && t < .62){ shake = Math.max(shake, (t - .5)*120); if (perf - (a.ck || 0) > 60){ a.ck = perf; tone(500 + (t - .5)*9000, .05, 'sine', .01); } }
   if (t >= .62 && !a.boom){ a.boom = 1; a.bt = perf; W4L.pulse = perf; W4S.stamp = perf; flash = {c: '255,255,255', a: 1}; setTimeout(() => flash = {c: '255,250,230', a: .9}, 100); shake = 66*juice(); hitstop(360); punch(.26); die.glow = 2; raysUntil = perf + 4500; raysCol = '#e8f4ff';
-    for (let i = 0; i < 8; i++) ring(X(), die.y + A*.3, i%2 ? 'rgba(255,255,255,' : 'rgba(170,220,255,', 7 + i*3, 50 + i*12, i < 4); w4Lines(X(), CY(), 50, '255,255,255', 22, 130);
+    for (let i = 0; i < 8; i++) ring(X(), die.y + A*.3, i%2 ? 'rgba(255,255,255,' : 'rgba(170,220,255,', 7 + i*3, 50 + i*12, i < 4); w4Lines(X(), CY(), 70, '255,255,255', 24, 150); w4lColumns(70, X(), die.y + A*.62, 520); burst(X(), CY(), 200, '#e8f6ff', 16, {type: 'spark', g: .03}); burst(X(), CY(), 80, '#ff8a90', 12, {type: 'spark', g: .03});
     [262, 330, 392, 523, 659, 784, 1047, 1568].forEach((f2, k) => tone(f2, .9, 'sine', .02, null, k*.03)); tone(50, .7, 'sine', .22); tone(3136, .3, 'sine', .01); }
   W4L.flare = a.boom ? Math.max(0, 1 - (perf - a.bt)/2200) : W4L.core*.5;
   if (t >= .86 && !a.en){ a.en = 1; [1568, 2093, 2637].forEach((f2, k) => tone(f2, .5, 'sine', .012, null, k*.08)); }
@@ -6126,11 +6138,13 @@ function stepW4fRoll6(a){
 function w4lBack(){ const T = perf, X = die.x, Y = die.y - die.h - A*.35, sy = die.y + A*.62, C = w4lCol();
   if (W4L.on && W4L.dark > .01){ cx.fillStyle = `rgba(2,3,8,${W4L.dark})`; cx.fillRect(-40, -40, W + 80, H + 80); }
   // 굴림: 양쪽 빛이 거울에 꺾여 주사위로
-  if (W4L.rb && W4L.beams > .01){ const al = W4L.beams; W4L.mir.forEach((m2, k) => { const an = m2.a + T*.002, mx = X + Math.cos(an)*m2.r, my = Y + Math.sin(an)*m2.r*.4, sx = k%2 ? -20 : W + 20, sy2 = 60 + k*40; w4Beam(sx, sy2, mx, my, k%2 ? '255,70,80' : C, .8, .8*al); w4Beam(mx, my, X, Y, C, .9, al);
+  if (W4L.rb && W4L.beams > .01){ const al = W4L.beams; W4L.mir.forEach((m2, k) => { const an = m2.a + T*.002, mx = X + Math.cos(an)*m2.r, my = Y + Math.sin(an)*m2.r*.4, sx = k%2 ? -20 : W + 20, sy2 = 60 + k*40; w4Beam(sx, sy2, mx, my, k%2 ? '255,70,80' : C, 1.1, .9*al); w4Beam(mx, my, X, Y, C, 1.3, al); orbNeb(mx, my, 26, '255,255,255', .5*al); if (Math.random() < .3) W4X.ln.push({x: mx, y: my, an: Math.random()*6.28, d: 2, v: 6, len: 14, life: 0, max: 10, col: '220,245,255', w: 1.4, flat: 1});
       cx.save(); cx.globalCompositeOperation = 'lighter'; cx.translate(mx, my); cx.rotate(an + Math.PI/4); cx.fillStyle = `rgba(220,240,255,${.8*al})`; cx.fillRect(-10, -2, 20, 4); orbNeb(0, 0, 16, C, .5*al); cx.restore(); });
     const pg = cx.createLinearGradient(X - A*.8, 0, X + A*.8, 0); pg.addColorStop(0, `rgba(${C},0)`); pg.addColorStop(.5, `rgba(${C},${.35*al})`); pg.addColorStop(1, `rgba(${C},0)`); cx.save(); cx.globalCompositeOperation = 'lighter'; cx.fillStyle = pg; cx.fillRect(X - A*.8, Y, A*1.6, sy - Y); cx.restore(); }
   // 마지막: 발사대 열둘
   if (W4L.on){ W4L.em.forEach((e, k) => { const ex = 450 + Math.cos(e.an)*430, ey = sy - 20 + Math.sin(e.an)*260; cx.save(); cx.globalCompositeOperation = 'lighter'; orbNeb(ex, ey, 18, '170,220,255', .6*e.on + .1); cx.restore(); if (e.on > .01) w4Beam(ex, ey, X, Y, k%3 === 1 ? '255,90,100' : '170,220,255', .7 + W4L.core*.8, e.on); });
+    if (W4L.cage > .01){ for (let k = 0; k < 10; k++){ const an = k/10*Math.PI*2 + T*.0018; w4Beam(X, Y, X + Math.cos(an)*900, Y + Math.sin(an)*900*.6, k%2 ? '255,80,90' : '170,230,255', .6 + W4L.core*.5, .7*W4L.cage); } }
+    if (W4L.hex > .01){ cx.save(); cx.globalCompositeOperation = 'lighter'; for (let k = 0; k < 3; k++){ const R = A*(1.6 + k*.5), rot = T*.001*(k%2 ? -1 : 1); cx.strokeStyle = `rgba(170,230,255,${(.8 - k*.2)*W4L.hex})`; cx.lineWidth = 2; cx.beginPath(); for (let j = 0; j <= 6; j++){ const an = rot + j*Math.PI/3; j ? cx.lineTo(X + Math.cos(an)*R, Y + Math.sin(an)*R) : cx.moveTo(X + Math.cos(an)*R, Y + Math.sin(an)*R); } cx.stroke(); } cx.restore(); }
     if (W4L.core > .01){ cx.save(); cx.globalCompositeOperation = 'lighter'; orbNeb(X, Y, A*(1.5 + W4L.core*3), '230,245,255', .6*W4L.core); orbNeb(X, Y, A*(.6 + W4L.core), '255,255,255', .9*W4L.core); cx.restore(); } } }
 function w4lFront(){ if (W4L.flare <= .01) return; const X = die.x, Y = die.y - die.h - A*.35, f = W4L.flare; cx.save(); cx.globalCompositeOperation = 'lighter';
   const hg = cx.createLinearGradient(X - 600, 0, X + 600, 0); hg.addColorStop(0, 'rgba(160,210,255,0)'); hg.addColorStop(.5, `rgba(220,240,255,${.8*f})`); hg.addColorStop(1, 'rgba(160,210,255,0)'); cx.fillStyle = hg; cx.fillRect(X - 600, Y - 3*f - 1, 1200, 6*f + 2);
@@ -6168,7 +6182,7 @@ function lzTap(x, y){ const M = LZ; if (!M || M.phase !== 'play' || perf < M.t0)
   m.m = m.m === '/' ? '\\' : '/'; M.used++; M.fl[c + ',' + r] = perf; tone(1319 + r*120, .06, 'sine', .02); tone(2637, .03, 'square', .004);
   if (lzTrace().hit){ M.solved = true; M.left = Math.max(0, M.lim - (perf - M.t0)); lzFinish(); } else if (M.used >= M.taps){ lzFinish(); } lzUI(); }
 function lzFinish(){ const M = LZ; if (!M || M.phase === 'done') return; M.phase = 'done'; M.dt = perf;
-  if (M.solved){ flash = {c: '220,240,255', a: .5}; [1047, 1319, 1568, 2093].forEach((f2, k) => tone(f2, .3, 'sine', .022, null, k*.05)); w4Lines(lzX0() + (M.p.tc + .5)*LZS, lzY0 + (M.p.tr + .5)*LZS, 20, '200,235,255', 10, 40); }
+  if (M.solved){ flash = {c: '220,240,255', a: .7}; shake = 14; const tx = lzX0() + (M.p.tc + .5)*LZS, ty = lzY0 + (M.p.tr + .5)*LZS; burst(tx, ty, 80, '#fff6d8', 10, {type: 'spark', g: .04}); for (let i = 0; i < 3; i++) ring(tx, ty, i%2 ? 'rgba(255,255,255,' : 'rgba(170,230,255,', 6 + i*3, 40 + i*12); w4lColumns(20, 450, die.y + A*.62, A*5); [1047, 1319, 1568, 2093].forEach((f2, k) => tone(f2, .3, 'sine', .022, null, k*.05)); w4Lines(lzX0() + (M.p.tc + .5)*LZS, lzY0 + (M.p.tr + .5)*LZS, 20, '200,235,255', 10, 40); }
   else { tone(196, .25, 'triangle', .05); tone(131, .3, 'sine', .05, null, .1); shake = 10; }
   lzUI(); setTimeout(lzEnd, 900); }
 function drawLz(){ if (!LZ) return; const M = LZ, P = M.p, now = perf, x0 = lzX0(), y0 = lzY0;
@@ -6184,7 +6198,7 @@ function drawLz(){ if (!LZ) return; const M = LZ, P = M.p, now = perf, x0 = lzX0
   Object.entries(P.cells).forEach(([k, m]) => { const [c, r] = k.split(',').map(Number), x = x0 + (c + .5)*LZS, y = y0 + (r + .5)*LZS, fe = Math.max(0, 1 - (now - (M.fl[k] || 0))/220), h = LZS*.36;
     cx.fillStyle = 'rgba(20,34,54,.9)'; cx.fillRect(x - LZS/2 + 5, y - LZS/2 + 5, LZS - 10, LZS - 10); cx.save(); cx.translate(x, y); cx.rotate((m.m === '/' ? -1 : 1)*Math.PI/4 + fe*Math.PI/2*(m.m === '/' ? 1 : -1)); cx.fillStyle = M.phase === 'done' && M.solved && m.ok ? '#fff6d8' : '#d8ecff'; cx.fillRect(-h, -3, h*2, 6); cx.fillStyle = 'rgba(80,120,170,.9)'; cx.fillRect(-h, 3, h*2, 3); cx.restore(); });
   // 빛줄기
-  for (let i = 1; i < tr2.pts.length; i++){ const [ax, ay] = tr2.pts[i - 1], [bx, by] = tr2.pts[i]; w4Beam(ax, ay, bx, by, lit ? '255,240,200' : '255,70,80', lit ? 1.2 : .8, .9 + .1*Math.sin(now*.05)); }
+  for (let i = 1; i < tr2.pts.length; i++){ const [ax, ay] = tr2.pts[i - 1], [bx, by] = tr2.pts[i]; w4Beam(ax, ay, bx, by, lit ? '255,240,200' : '255,70,80', lit ? 1.6 + .6*Math.sin(now*.03) : .9, .9 + .1*Math.sin(now*.05)); if (Math.random() < .08) W4X.ln.push({x: ax + (bx - ax)*Math.random(), y: ay + (by - ay)*Math.random(), an: Math.random()*6.28, d: 1, v: 4, len: 8, life: 0, max: 8, col: lit ? '255,250,220' : '255,140,140', w: 1.2, flat: 1}); }
   const end = tr2.pts[tr2.pts.length - 1]; if (!lit){ cx.save(); cx.globalCompositeOperation = 'lighter'; orbNeb(end[0], end[1], 14, '255,90,90', .7); cx.restore(); }
   // 시간 막대
   if (M.phase === 'play'){ const e = Math.min(1, Math.max(0, (now - M.t0)/M.lim)); cx.fillStyle = 'rgba(10,20,30,.8)'; cx.fillRect(x0, y0 + LZR*LZS + 6, LZC*LZS, 6); cx.fillStyle = e > .75 ? '#ff6a6a' : '#8ad8ff'; cx.fillRect(x0, y0 + LZR*LZS + 6, LZC*LZS*(1 - e), 6); }
