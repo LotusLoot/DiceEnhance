@@ -1801,7 +1801,8 @@ const dieName = L => `${lvText(L)} ${mat(L).name}${dieNoun(L)}`;
 
 const fresh = () => ({gold:100, lv:0, best:0, rolls:0, broke:0, last:0, pity:0, charms:0, rerolls:1, shards:0, rollLv:0, autoLv:0, luckLv:0, pzLv:1, pzStars:{}, mgBest:0, rngInv:{}, rngRolls:0, rngBest:null, rngSkip:false, gears:[], gear:null, crafted:[], trial:null, trialClear:[], trialBest:{}, skill:false, pfStreak:0, pfBest:0, pfTotal:0, hmPerfect:0, mExp:[0,0,0,0,0,0,0], mLv:[0,0,0,0,0,0,0], m1Buff:0, m4Buff:0, smExp:0, smLv:0, jpBest:0, jpSpins:0, jpJack:0, jpMega:0, jpBet:0, jpFever:0, stT:0, stBg:0, twBest:0, twGames:0, skinStar:{}, gPity:0, gPulls:0, bd:{pos:0, laps:0, lands:{}, energy:10, eT:0, island:0}, opt:[null,null,null], grade:0, locks:[false,false,false], speedLv:0, vault:[null], bossClear:0, stardust:0, starRoll:0, startLv:0, starJudge:0, ach:[], st:{great:0, luck:0, dbl:0, jack:0, sells:0, drops:0, bet:0, cube:0, keys:0, poker:0, full:0, lstr:0, yacht:0}, autoOwned:false, auto:false, muted:false, log:[], won:false, skins:['base'], skin:'base'});
 let S = fresh();
-try { const s = JSON.parse(localStorage.getItem('dice-forge-v3') || localStorage.getItem('dice-forge-v2')); if (s && typeof s.lv === 'number') S = Object.assign(fresh(), s); } catch(e){}
+let HAD_LOCAL = false;   // 이 브라우저에 저장이 있었는지 (없으면 클라우드 백업을 무조건 먼저 불러옴)
+try { const s = JSON.parse(localStorage.getItem('dice-forge-v3') || localStorage.getItem('dice-forge-v2')); if (s && typeof s.lv === 'number'){ S = Object.assign(fresh(), s); HAD_LOCAL = true; } } catch(e){}
 if (S.trial && S.trial.saved){ const sv = S.trial.saved; Object.assign(S, {gold: sv.gold, lv: sv.lv, opt: sv.opt, grade: sv.grade, locks: sv.locks, pity: sv.pity}); } S.trial = null;
 S.pity = Math.min(S.pity, 3); if (!Array.isArray(S.mExp) || S.mExp.length < 7) S.mExp = [0,0,0,0,0,0,0]; if (!Array.isArray(S.mLv) || S.mLv.length < 7) S.mLv = [0,0,0,0,0,0,0]; S.bd = Object.assign(fresh().bd, S.bd);
 if (!Array.isArray(S.opt)) Object.assign(S, blankDie()); pad4(S);
@@ -15604,7 +15605,7 @@ async function cloudPush(){ if (!CS.ref || window.__noSave) return; if (CS.busy)
     const id = await u.id(); if (!id) return;
     CS.ref = db.doc('data/users/' + id + '/save');
     const snap = await CS.ref.get(), d = snap.exists ? snap.data() : null;
-    if (d && d.j && (d.at || 0) > (S.savedAt || 0) + 1000){
+    if (d && d.j && (!HAD_LOCAL || (d.at || 0) > (S.savedAt || 0) + 1000)){
       const o = await readCode(d.j);
       const apply = () => { if (busy() || (typeof RG !== 'undefined' && RG.busy)) return setTimeout(apply, 800);
         o.log = [{text: '☁️ 계정에 백업된 진행을 불러왔어요', cls: 'y'}].concat(o.log || []).slice(0, 40);
