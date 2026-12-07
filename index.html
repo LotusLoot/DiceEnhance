@@ -1100,9 +1100,10 @@ const MAX0 = 20, MAX1 = 30, MAX2 = 40, MAX3 = 50, MAX4 = 60, MAX5 = 70, MAX6 = 8
 //   // … → 태초 +1~+10 (51~60, 망치로 보너스를 모은 뒤 주사위 판정)
 //   // +20 → 초월 +1~+10 (21~30) → 각성 +1~+10 (31~40) → 단조 +1~+10 (41~50, 망치 박자로만)
 // ===== 환생 세계 (코드상 세계 4) · 1장 「선율의 홀」 +0~+20 · 8면체 주사위 (눈 1~8) =====
-const W4MAX = 20, W4C1 = 20;   // W4MAX = 지금까지 만든 끝 단계
+const W4MAX = 40, W4C1 = 20, W4C2 = 40;   // W4MAX = 지금까지 만든 끝 단계
 const W4CH = [0, 20, 40, 60, 80, 100, 110, 120, 130, 140, 150];   // 장 경계: +100까지는 20단계마다, 그다음부터는 10단계마다 새 세계 느낌
-const W4T = [3, 5, 5, 6, 6, 7, 7, 9, 9, 10, 10, 12, 12, 13, 13, 14, 14, 15, 15, 15, 15];   // 8면체 두 개의 합 (2~16) 기준
+const W4T = [3, 5, 5, 6, 6, 7, 7, 9, 9, 10, 10, 12, 12, 13, 13, 14, 14, 15, 15, 15,
+  9, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 15, 15];   // 20→21은 2장으로 넘어가는 관문   // 8면체 두 개의 합 (2~16) 기준
 const W4MATS = [
   {from:0,  name:'오르골',        face:'#7a4a26', edge:'#e8b860', pip:'#ffe6b0', glow:'#ffd890'},
   {from:3,  name:'하프',          face:'#f2e8d0', edge:'#d8a840', pip:'#6a4410', glow:'#ffe8a0'},
@@ -1112,15 +1113,23 @@ const W4MATS = [
   {from:15, name:'재즈',          face:'#2a1040', edge:'#ffc860', pip:'#ffd27a', glow:'#ff9ad0'},
   {from:18, name:'오케스트라',    face:'#8a0e24', edge:'#ffd060', pip:'#ffe6a0', glow:'#ff7a6a'},
   {from:20, name:'교향곡',        face:'#120c06', edge:'#ffd870', pip:'#fff0c0', glow:'#ffd870'},
+  {from:21, name:'양피지',        face:'#e8d8b0', edge:'#7a5a2a', pip:'#3a2006', glow:'#ffe8b8'},
+  {from:24, name:'가죽 장정',     face:'#5a2a18', edge:'#e0b060', pip:'#ffe0a0', glow:'#ffc880'},
+  {from:27, name:'깃펜',          face:'#101828', edge:'#c8d0e8', pip:'#e8eeff', glow:'#a8c0ff'},
+  {from:30, name:'촛불 서가',     face:'#2a1a10', edge:'#d8a050', pip:'#ffd890', glow:'#ffb060'},
+  {from:33, name:'금박 고서',     face:'#1a3a2a', edge:'#f0c868', pip:'#ffe08a', glow:'#ffe08a'},
+  {from:36, name:'마법서',        face:'#1a1040', edge:'#c8b0ff', pip:'#efe4ff', glow:'#a080ff'},
+  {from:39, name:'봉인된 금서',   face:'#200810', edge:'#a0a0b0', pip:'#ffe8d0', glow:'#ff6a6a'},
+  {from:40, name:'만권의 서',     face:'#0e0a20', edge:'#ffd870', pip:'#fff0c0', glow:'#ffe6a0'},
 ];
-const W4STY = {'오르골': 'mbox', '하프': 'harp', '바이올린': 'violin', '그랜드 피아노': 'piano', '파이프 오르간': 'organ', '재즈': 'jazz', '오케스트라': 'orch', '교향곡': 'sym'};
+const W4STY = {'오르골': 'mbox', '하프': 'harp', '바이올린': 'violin', '그랜드 피아노': 'piano', '파이프 오르간': 'organ', '재즈': 'jazz', '오케스트라': 'orch', '교향곡': 'sym', '양피지': 'parch', '가죽 장정': 'leather', '깃펜': 'quill', '촛불 서가': 'candle', '금박 고서': 'gilt', '마법서': 'grim', '봉인된 금서': 'seal', '만권의 서': 'tome'};
 function w4Look(L){ const m = mat(L) || W4MATS[0]; return {id:'base', face:m.face, edge:m.edge, pip:m.pip, trail:m.glow, neon:m.glow, glow:m.glow, auraCol:m.glow, faceHue:false, pipStyle:'round', gem:false, trim:'gold', st: W4STY[m.name] || 'mbox', w4: true}; }
 function w3BestAll(){ return S.world === 3 ? S.best : ((S.wSave && S.wSave[3] && S.wSave[3].best) || 0); }
 const w4Open = () => S.world === 4 || !!S.w4open || w3BestAll() >= W3MAX;
 function w4BarRender(b){ const bt = $('w4Btn'); if (!bt) return; const open = w4Open(), on = open && S.world !== 4; bt.hidden = !on; if (!on) return;
   if (!S.w4open){ S.w4open = true; log('♻️ 환생의 문이 열렸어요! 새 세계에서 처음부터 다시 시작해요 (지금 세계들은 그대로 보관돼요)', 'y'); float('♻️ 환생이 열렸어요!', 450, 120, '#fff0c8', 40); }
   bt.textContent = S.wSave && S.wSave[4] ? '♻️ 환생 세계로' : '♻️ 환생하기'; bt.disabled = b; }
-const lvText = L => S.world === 4 ? `선율 +${L}` : S.world === 3 ? (L > W3C1 ? `보석 +${L - W3C1}` : `네온 +${L}`) : S.world === 2 ? (L > W2C3 ? `성계 +${L - W2C3}` : L > W2C2 ? `심해 +${L - W2C2}` : L > W2C1 ? `그림자 +${L - W2C1}` : `거울 +${L}`) : L > MAX17 ? `천공 +${L - MAX17}` : L > MAX16 ? `연금술 +${L - MAX16}` : L > MAX15 ? `폭풍 +${L - MAX15}` : L > MAX14 ? `벚꽃 +${L - MAX14}` : L > MAX13 ? `오락실 +${L - MAX13}` : L > MAX12 ? `불사조 +${L - MAX12}` : L > MAX11 ? `사막 +${L - MAX11}` : L > MAX10 ? `수묵 +${L - MAX10}` : L > MAX9 ? `결정 +${L - MAX9}` : L > MAX8 ? `태엽 +${L - MAX8}` : L > MAX7 ? `근원 +${L - MAX7}` : L > MAX6 ? `천계 +${L - MAX6}` : L > MAX5 ? `영원 +${L - MAX5}` : L > MAX4 ? `무한 +${L - MAX4}` : L > MAX3 ? `태초 +${L - MAX3}` : L > MAX2 ? `단조 +${L - MAX2}` : L > MAX1 ? `각성 +${L - MAX1}` : L > MAX0 ? `초월 +${L - MAX0}` : `+${L}`;
+const lvText = L => S.world === 4 ? (L > W4C1 ? `서고 +${L - W4C1}` : `선율 +${L}`) : S.world === 3 ? (L > W3C1 ? `보석 +${L - W3C1}` : `네온 +${L}`) : S.world === 2 ? (L > W2C3 ? `성계 +${L - W2C3}` : L > W2C2 ? `심해 +${L - W2C2}` : L > W2C1 ? `그림자 +${L - W2C1}` : `거울 +${L}`) : L > MAX17 ? `천공 +${L - MAX17}` : L > MAX16 ? `연금술 +${L - MAX16}` : L > MAX15 ? `폭풍 +${L - MAX15}` : L > MAX14 ? `벚꽃 +${L - MAX14}` : L > MAX13 ? `오락실 +${L - MAX13}` : L > MAX12 ? `불사조 +${L - MAX12}` : L > MAX11 ? `사막 +${L - MAX11}` : L > MAX10 ? `수묵 +${L - MAX10}` : L > MAX9 ? `결정 +${L - MAX9}` : L > MAX8 ? `태엽 +${L - MAX8}` : L > MAX7 ? `근원 +${L - MAX7}` : L > MAX6 ? `천계 +${L - MAX6}` : L > MAX5 ? `영원 +${L - MAX5}` : L > MAX4 ? `무한 +${L - MAX4}` : L > MAX3 ? `태초 +${L - MAX3}` : L > MAX2 ? `단조 +${L - MAX2}` : L > MAX1 ? `각성 +${L - MAX1}` : L > MAX0 ? `초월 +${L - MAX0}` : `+${L}`;
 // 외형으로 보여 줄 단계 (기본 주사위일 때만, 도달한 단계 안에서)
 const F3 = () => ((S.f3 || 0)%5 + 5)%5;   // 아다만트(결정 +10)의 다섯 모습: 0 서리 · 1 심연 · 2 홍염 · 3 뇌광 · 4 창해
 const F4 = () => (S.f4 || 0)%2;   // 오락실 +10의 두 모습: 0 네온 · 1 픽셀
@@ -1132,6 +1141,7 @@ const isRitual = L => S.world !== 2 && S.world !== 3 && S.world !== 4 && (L === 
 const TARGETS = [3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,12, 0, 7,8,8,9,9,10,10,11,11, 0, 8,8,9,9,10,10,11,11,12, 0,0,0,0,0,0,0,0,0,0,0, 9,9,10,10,11,11,12,12,13, 0, 8,9,9,10,10,11,11,12,12, 0, 7,8,8,9,9,10,10,11,11, 0, 7,7,7,7,7,7,7,7,7, 0, 7,7,7,7,7,7,7,7,7, 0, 9,9,10,10,10,11,11,11,12, 0, 10,10,11,11,11,12,12,13,13, 0, 11,11,12,12,12,13,13,14,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14];
 /* =================== 업데이트 로그 (새 것이 위) =================== */
 const UPDATES = [
+  {v: '6.2', t: '📚 환생 세계 2장 「잠든 도서관」', it: ['교향곡(+20) 다음 강화로 2장이 열려요 · 서고 +1 ~ +20', '단계: 양피지 → 가죽 장정 → 깃펜 → 촛불 서가 → 금박 고서 → 마법서 → 봉인된 금서 → 만권의 서', '배경: 끝없는 책장 · 달빛 드는 아치 창 · 떠 있는 촛불 · 날아다니는 책과 종이 · 양탄자 위 펼쳐진 큰 책 (마법서부터 마법진)', '굴림 「책장 넘기기」: 큰 책의 책장이 휘리릭 넘어가며 주사위를 띄우고, 날리는 종이 사이로 돌다 책 위에 내려앉아요', '+40 전용 모션 「만권의 서」: 서가의 책들이 모두 날아올라 주사위 둘레를 돌고, 펼쳐진 책에서 금빛 글자가 빨려 들며 마법진이 떠오르다 → 책들이 한꺼번에 닫히며 대폭발 · 빛기둥 · 종이 눈보라 · 마지막엔 금빛 봉인']},
   {v: '6.1', t: '♻️ 환생 · 새 세계 「선율의 홀」', it: ['2세계 보석 금고 +10(크라운 다이아)을 찍으면 ♻️ 환생이 열려요', '환생하면 새 세계에서 +0 · 100골드부터 처음 시작해요 · 1세계 · 균열 · 2세계는 그대로 보관되고 언제든 오갈 수 있어요', '새 세계는 8면체 주사위 (눈 1~8)', '1장 「선율의 홀」 +0~+20: 오르골 → 하프 → 바이올린 → 그랜드 피아노 → 파이프 오르간 → 재즈 → 오케스트라 → 교향곡', '배경: 붉은 커튼 · 금테 객석 · 파이프 오르간 · 떠다니는 금빛 오선과 음표 · 샹들리에 (피아노부터)', '굴림 「선율 도약」: 오선을 따라 튈 때마다 한 음씩 연주하고 화음과 함께 내려앉음', '+20 전용 모션 「교향곡」: 불이 꺼지고 지휘봉이 박자를 그리면 악단이 한 줄씩 깨어나고, 크레셴도 끝에 대합주 · 마지막엔 인사', '새 세계는 +100까지 20단계마다, 그다음부터는 10단계마다 분위기가 바뀌어요 (2장부터는 곧 열려요)', '세계를 옮길 때 「1세계」 글자가 같이 뜨던 문제 고침']},
   {v: '6.0.1', t: '처음부터 굴림이 너무 빨랐던 문제 고침', it: ['폰에 "애니메이션 줄이기"가 켜져 있으면 게임이 그걸 따라가서, 굴림이 0.2초 만에 끝나고 특별 모션도 안 나왔어요', '이제 폰 설정은 따르지 않아요 · 굴림은 원래 속도(1.45초)로 돌아왔어요', '굴림을 짧게 하는 설정은 따로 없어요 (초반 밸런스 유지) · 빠르게 하려면 상점의 굴림 속도 강화']},
   {v: '6.0', t: '세계 순서 바꿈: 네온 시티가 2세계, 거울~성계는 균열로', it: ['네온 시티 · 보석 금고(10면체 · 20면체)가 이제 2세계예요', '거울 · 그림자 극장 · 심해 · 성계는 1세계와 2세계 사이의 곁가지 지역 「균열」이 되었어요 (1세계를 끝내면 열림)', '2세계 입장 조건은 그대로: 균열 성계 +10 + 놀이 탭 도전 6가지', '차원 공방의 「차원 균열」 카드는 헷갈리지 않게 「차원 틈」으로 이름을 바꿨어요', '진행 상황은 그대로 이어져요 · 이전 업데이트 기록의 2세계 = 지금의 균열, 3세계 = 지금의 2세계']},
@@ -4398,7 +4408,9 @@ function roll(){
   anim.rz0 = anim.rz1 + sg()*T*(1+Math.floor(Math.random()*2));
   if (relicOn(9)) anim.dur = Math.round(anim.dur*.7);
   const vl = VL();
-  if (S.world === 4 && vl >= W4MAX && S.awRoll !== false && !reduced) Object.assign(anim, {w4f: true, dur: 11000, x0: die.x, x1: 450, ph: 0, rx0: tx + sg()*T*3, ry0: ty + sg()*T*3, rz1: 0});
+  if (S.world === 4 && vl >= W4C2 && S.awRoll !== false && !reduced) Object.assign(anim, {w4g: true, dur: 11000, x0: die.x, x1: 450, ph: 0, rx0: tx + sg()*T*3, ry0: ty + sg()*T*3, rz1: 0});
+  else if (S.world === 4 && vl > W4C1 && S.awRoll !== false && !reduced) Object.assign(anim, {w4r2: true, dur: 3600, x0: die.x, x1: 450, ph: 0, rx0: tx + sg()*T*3, ry0: ty + sg()*T*3, rz1: 0});
+  else if (S.world === 4 && vl === W4C1 && S.awRoll !== false && !reduced) Object.assign(anim, {w4f: true, dur: 11000, x0: die.x, x1: 450, ph: 0, rx0: tx + sg()*T*3, ry0: ty + sg()*T*3, rz1: 0});
   else if (S.world === 4 && S.awRoll !== false && !reduced) Object.assign(anim, {w4r: true, dur: 3600, x0: die.x, x1: 450, ph: 0, rx0: tx + sg()*T*3, ry0: ty + sg()*T*3, rz1: 0});
   else if (S.world === 3 && vl >= W3MAX && S.awRoll !== false && !reduced) Object.assign(anim, {vf: true, dur: 12000, x0: die.x, x1: 450, ph: 0, rx0: tx + sg()*T*3, ry0: ty + sg()*T*3, rz1: 0});
   else if (S.world === 3 && vl > W3C1 && S.awRoll !== false && !reduced) Object.assign(anim, {vr: true, dur: 3800, x0: die.x, x1: 450, ph: 0, rx0: tx + sg()*T*3, ry0: ty + sg()*T*3, rz1: 0});
@@ -5099,7 +5111,7 @@ function renderD8(g, o){
   const VP = D8G.V.map(v => W8(v));
   const faces = D8G.F.map(f => ({f, n: T(f.n), z: T(f.c)[2], pts: f.vi.map(i => VP[i])})).filter(x => x.n[2] > 0).sort((a, b) => a.z - b.z);
   const poly = pts => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); };
-  const BASE = {mbox: [[176, 112, 64], [74, 40, 18]], harp: [[252, 246, 230], [210, 190, 150]], violin: [[232, 146, 64], [118, 50, 14]], piano: [[58, 58, 68], [6, 6, 8]], organ: [[232, 238, 246], [104, 112, 130]], jazz: [[96, 44, 140], [22, 8, 40]], orch: [[184, 26, 54], [66, 4, 16]], sym: [[52, 38, 18], [8, 6, 3]]};
+  const BASE = {mbox: [[176, 112, 64], [74, 40, 18]], harp: [[252, 246, 230], [210, 190, 150]], violin: [[232, 146, 64], [118, 50, 14]], piano: [[58, 58, 68], [6, 6, 8]], organ: [[232, 238, 246], [104, 112, 130]], jazz: [[96, 44, 140], [22, 8, 40]], orch: [[184, 26, 54], [66, 4, 16]], sym: [[52, 38, 18], [8, 6, 3]], parch: [[250, 238, 206], [200, 172, 122]], leather: [[140, 70, 40], [50, 20, 10]], quill: [[36, 50, 90], [8, 10, 24]], candle: [[84, 54, 30], [20, 12, 6]], gilt: [[44, 96, 68], [10, 32, 22]], grim: [[60, 36, 124], [12, 6, 36]], seal: [[70, 14, 26], [14, 2, 6]], tome: [[34, 28, 70], [6, 4, 16]]};
   faces.forEach(F => { const f = F.f, lit = .45 + .68*Math.max(0, F.n[0]*LIGHT[0] + F.n[1]*LIGHT[1] + F.n[2]*LIGHT[2]), pts = F.pts, bs = BASE[st];
     const c1 = bs ? bs[0] : fc, c2 = bs ? bs[1] : fc.map(x => x*.7);
     const gr = g.createLinearGradient(pts[0][0], pts[0][1], (pts[1][0] + pts[2][0])/2, (pts[1][1] + pts[2][1])/2); gr.addColorStop(0, rgb(c1, lit*1.05)); gr.addColorStop(1, rgb(c2, lit*.95)); poly(pts); g.fillStyle = gr; g.fill();
@@ -5127,19 +5139,46 @@ function renderD8(g, o){
     if (st === 'sym'){ g.save(); g.globalCompositeOperation = 'lighter'; for (let li = 0; li < 5; li++){ g.strokeStyle = `rgba(255,214,112,${.35 + .2*Math.sin(time*.003 + li)})`; g.lineWidth = 1.3; g.beginPath(); for (let x = -130; x <= 130; x += 8){ const y = -60 + li*9 + Math.sin(x*.03 + time*.003)*10; x === -130 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke(); }
       for (let k = 0; k < 4; k++){ const x = ((time*.05 + k*65 + f.val*30)%260) - 130, li = (k*2 + f.val)%5, y = -60 + li*9 + Math.sin(x*.03 + time*.003)*10; const gg = g.createRadialGradient(x, y - 6, 0, x, y - 6, 18); gg.addColorStop(0, 'rgba(255,220,130,.5)'); gg.addColorStop(1, 'rgba(255,220,130,0)'); g.fillStyle = gg; g.fillRect(x - 18, y - 24, 36, 36); noteG(g, x, y, 1, 0, '#fff0c0', .95, k%2); }
       g.restore(); g.strokeStyle = 'rgba(255,216,112,.9)'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(0, -88); g.lineTo(78, 48); g.lineTo(-78, 48); g.closePath(); g.stroke(); }
+    if (st === 'parch'){ const r = rng(f.val*97 + 5); for (let k = 0; k < 4; k++){ const x = (r() - .5)*160, y = (r() - .5)*120, rr = 14 + r()*30, sg = g.createRadialGradient(x, y, 0, x, y, rr); sg.addColorStop(0, 'rgba(150,100,40,.22)'); sg.addColorStop(1, 'rgba(150,100,40,0)'); g.fillStyle = sg; g.fillRect(x - rr, y - rr, rr*2, rr*2); }
+      g.strokeStyle = 'rgba(70,40,14,.32)'; g.lineWidth = 1.2; for (let k = -6; k <= 5; k++){ let x = -120; while (x < 120){ const w2 = 6 + r()*16; g.beginPath(); g.moveTo(x, k*13 + 1); g.quadraticCurveTo(x + w2/2, k*13 - 2, x + w2, k*13 + 1); g.stroke(); x += w2 + 4; } } }
+    if (st === 'leather'){ const r = rng(f.val*31 + 2); g.fillStyle = 'rgba(0,0,0,.12)'; for (let k = 0; k < 90; k++) g.fillRect((r() - .5)*240, (r() - .5)*240, 1.5, 1.5);
+      g.strokeStyle = 'rgba(232,184,96,.9)'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(0, -80); g.lineTo(70, 42); g.lineTo(-70, 42); g.closePath(); g.stroke(); g.lineWidth = 1; g.beginPath(); g.moveTo(0, -68); g.lineTo(60, 36); g.lineTo(-60, 36); g.closePath(); g.stroke();
+      g.fillStyle = 'rgba(232,184,96,.9)'; [[0, -80], [70, 42], [-70, 42]].forEach(([x, y]) => { g.beginPath(); g.moveTo(x, y - 6); g.lineTo(x + 5, y); g.lineTo(x, y + 6); g.lineTo(x - 5, y); g.closePath(); g.fill(); });
+      g.setLineDash([4, 4]); g.strokeStyle = 'rgba(30,12,4,.6)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(0, -96); g.lineTo(84, 50); g.lineTo(-84, 50); g.closePath(); g.stroke(); g.setLineDash([]); }
+    if (st === 'quill'){ g.save(); g.rotate(-.7); g.fillStyle = 'rgba(230,236,255,.2)'; g.beginPath(); g.moveTo(-110, 0); g.quadraticCurveTo(0, -26, 110, -4); g.quadraticCurveTo(0, 18, -110, 0); g.fill(); g.strokeStyle = 'rgba(230,236,255,.4)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-110, 0); g.lineTo(110, -3); g.stroke();
+        for (let k = -9; k <= 9; k++){ g.beginPath(); g.moveTo(k*11, -1); g.lineTo(k*11 + 8, -14 + Math.abs(k)*.8); g.moveTo(k*11, 0); g.lineTo(k*11 + 8, 12 - Math.abs(k)*.7); g.stroke(); } g.restore();
+      const pr = ((time*.0004 + f.val*.2)%1.4); g.strokeStyle = 'rgba(200,214,255,.75)'; g.lineWidth = 1.6; g.beginPath(); for (let x = -100; x <= -100 + Math.min(1, pr)*200; x += 4){ const y = 50 + Math.sin(x*.12)*6 + Math.sin(x*.05)*4; x === -100 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke();
+      g.fillStyle = 'rgba(160,180,255,.25)'; [[-50, -40, 8], [60, 10, 5], [30, -60, 4]].forEach(([x, y, r2]) => { g.beginPath(); g.arc(x, y, r2, 0, Math.PI*2); g.fill(); }); }
+    if (st === 'candle'){ const fl = .75 + .25*Math.sin(time*.02 + f.val) + .08*Math.sin(time*.053), cg = g.createRadialGradient(0, 40, 0, 0, 40, 130); cg.addColorStop(0, `rgba(255,170,80,${.5*fl})`); cg.addColorStop(1, 'rgba(255,170,80,0)'); g.fillStyle = cg; g.fillRect(-140, -100, 280, 240);
+      g.fillStyle = 'rgba(240,226,196,.9)'; g.fillRect(-58, 22, 8, 26); g.fillRect(50, 26, 7, 22); [[-54, 18], [53.5, 22]].forEach(([x, y]) => { g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = `rgba(255,214,130,${.9*fl})`; g.beginPath(); g.ellipse(x, y - 4, 3, 7*fl, 0, 0, Math.PI*2); g.fill(); g.restore(); });
+      g.fillStyle = 'rgba(255,200,120,.7)'; for (let k = 0; k < 5; k++){ const u = ((time*.0005 + k/5 + f.val*.1)%1); g.beginPath(); g.arc(-40 + k*20 + Math.sin(u*8 + k)*6, 40 - u*130, 1.4, 0, Math.PI*2); g.fill(); } }
+    if (st === 'gilt'){ g.strokeStyle = 'rgba(240,200,100,.95)'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, -82); g.lineTo(72, 44); g.lineTo(-72, 44); g.closePath(); g.stroke(); g.lineWidth = 1.2; g.beginPath(); g.moveTo(0, -70); g.lineTo(62, 38); g.lineTo(-62, 38); g.closePath(); g.stroke();
+      g.fillStyle = 'rgba(244,206,110,.9)'; for (let k = 0; k < 18; k++){ const u = k/18, p = u < 1/3 ? [72*u*3, -82 + 126*u*3] : u < 2/3 ? [72 - 144*(u - 1/3)*3, 44] : [-72 + 72*(u - 2/3)*3, 44 - 126*(u - 2/3)*3]; g.beginPath(); g.arc(p[0], p[1], 1.8, 0, Math.PI*2); g.fill(); }
+      g.strokeStyle = 'rgba(244,206,110,.6)'; g.lineWidth = 1.2; [[-30, 20], [30, 20]].forEach(([x, y], i) => { g.beginPath(); for (let k = 0; k < 40; k++){ const an = k*.35, rr = k*.45; const px = x + (i ? 1 : -1)*Math.cos(an)*rr, py = y + Math.sin(an)*rr; k ? g.lineTo(px, py) : g.moveTo(px, py); } g.stroke(); });
+      const sw = ((time*.0005 + f.val*.17)%2) - .5, lg = g.createLinearGradient(-90 + sw*220, -60, -30 + sw*220, 60); lg.addColorStop(0, 'rgba(255,230,150,0)'); lg.addColorStop(.5, 'rgba(255,230,150,.3)'); lg.addColorStop(1, 'rgba(255,230,150,0)'); g.fillStyle = lg; g.fillRect(-140, -140, 280, 280); }
+    if (st === 'grim'){ g.save(); g.globalCompositeOperation = 'lighter'; const rg = g.createRadialGradient(0, 6, 0, 0, 6, 70); rg.addColorStop(0, 'rgba(170,140,255,.35)'); rg.addColorStop(1, 'rgba(170,140,255,0)'); g.fillStyle = rg; g.fillRect(-80, -70, 160, 150);
+      g.strokeStyle = 'rgba(190,160,255,.85)'; g.lineWidth = 1.6; g.beginPath(); g.arc(0, 6, 46, 0, Math.PI*2); g.stroke(); g.lineWidth = 1; g.beginPath(); g.arc(0, 6, 38, 0, Math.PI*2); g.stroke();
+      for (let k = 0; k < 10; k++){ const an = k/10*Math.PI*2 + time*.0008; glyphG(g, Math.cos(an)*42, 6 + Math.sin(an)*42, .75, k*13 + f.val, 'rgba(220,200,255,1)', .95); } g.restore(); }
+    if (st === 'seal'){ g.strokeStyle = 'rgba(150,150,160,.9)'; g.lineWidth = 3; [[-1], [1]].forEach(([sd]) => { for (let k = -7; k <= 7; k++){ const x = k*13*sd, y = k*11; g.save(); g.translate(x, y); g.rotate(sd*.7 + (k%2 ? Math.PI/2 : 0)); g.beginPath(); g.ellipse(0, 0, 8, 4.5, 0, 0, Math.PI*2); g.stroke(); g.restore(); } });
+      const wg = g.createRadialGradient(-6, 0, 0, 0, 6, 34); wg.addColorStop(0, '#ff6a6a'); wg.addColorStop(.6, '#b01020'); wg.addColorStop(1, '#600810'); g.fillStyle = wg; g.beginPath(); for (let k = 0; k < 14; k++){ const an = k/14*Math.PI*2, rr = 32 + (k%2 ? 3 : -1); k ? g.lineTo(Math.cos(an)*rr, 6 + Math.sin(an)*rr) : g.moveTo(Math.cos(an)*rr, 6 + Math.sin(an)*rr); } g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(255,170,160,.5)'; g.lineWidth = 1.2; g.beginPath(); g.arc(0, 6, 25, 0, Math.PI*2); g.stroke(); nf = 46; }
+    if (st === 'tome'){ g.save(); g.globalCompositeOperation = 'lighter'; for (let k = 0; k < 14; k++){ const r3 = rng(k*11 + f.val); g.fillStyle = `rgba(255,236,180,${.4 + .4*Math.sin(time*.004 + k)})`; g.beginPath(); g.arc((r3() - .5)*180, (r3() - .5)*150, .9 + r3()*1.2, 0, Math.PI*2); g.fill(); }
+      g.strokeStyle = 'rgba(255,214,120,.8)'; g.lineWidth = 1.6; [-1, 1].forEach(sd => { g.beginPath(); g.moveTo(0, 40); g.quadraticCurveTo(sd*30, 26, sd*64, 36); g.lineTo(sd*64, -14); g.quadraticCurveTo(sd*30, -24, 0, -10); g.stroke(); });
+      for (let k = 0; k < 6; k++){ const an = k/6*Math.PI*2 + time*.001; glyphG(g, Math.cos(an)*70, 6 + Math.sin(an)*50, .9, k*5 + 1, 'rgba(255,224,150,1)', .9); }
+      g.restore(); g.strokeStyle = 'rgba(255,216,112,.9)'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(0, -88); g.lineTo(78, 48); g.lineTo(-78, 48); g.closePath(); g.stroke(); }
     // 숫자: 새겨 넣은 세리프 숫자
-    const num = String(f.val), glow = !jud && (st === 'jazz' || st === 'orch' || st === 'sym');
+    const num = String(f.val), glow = !jud && (st === 'jazz' || st === 'orch' || st === 'sym' || st === 'candle' || st === 'grim' || st === 'tome' || st === 'quill');
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `600 ${nf}px Georgia, "Times New Roman", serif`;
-    if (!jud){ g.fillStyle = st === 'harp' || st === 'organ' ? 'rgba(255,255,255,.7)' : 'rgba(0,0,0,.5)'; g.fillText(num, 1.5, ny + 2); }
+    if (!jud){ g.fillStyle = st === 'harp' || st === 'organ' || st === 'parch' ? 'rgba(255,255,255,.7)' : 'rgba(0,0,0,.5)'; g.fillText(num, 1.5, ny + 2); }
     if (glow){ g.shadowColor = K.glow; g.shadowBlur = st === 'sym' ? 18 : 10; }
     g.fillStyle = nc; g.fillText(num, 0, ny); g.shadowBlur = 0;
-    if (!jud && st !== 'piano' && st !== 'organ'){ g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(255,255,240,.18)'; g.fillText(num, -.8, ny - 1); g.globalCompositeOperation = 'source-over'; }
+    if (!jud && st !== 'piano' && st !== 'organ' && st !== 'parch'){ g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(255,255,240,.18)'; g.fillText(num, -.8, ny - 1); g.globalCompositeOperation = 'source-over'; }
     g.restore();
     // 모서리
-    poly(pts); g.lineJoin = 'round'; g.strokeStyle = rgb(ec, 1, .95); g.lineWidth = (st === 'mbox' || st === 'orch' || st === 'sym' ? 2.4 : 1.6)*(o.scale || 1); g.stroke(); });
+    poly(pts); g.lineJoin = 'round'; g.strokeStyle = rgb(ec, 1, .95); g.lineWidth = (st === 'mbox' || st === 'orch' || st === 'sym' || st === 'leather' || st === 'gilt' || st === 'tome' ? 2.4 : 1.6)*(o.scale || 1); g.stroke(); });
   // 금빛 테두리 빛
-  if (!jud && (st === 'jazz' || st === 'orch' || st === 'sym' || st === 'harp')){ g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; const fe = new Set(); faces.forEach(F => F.f.vi.forEach((a, i) => { const b = F.f.vi[(i + 1)%3]; fe.add(Math.min(a, b) + ',' + Math.max(a, b)); }));
-    [[6, st === 'sym' ? .3 : .16], [2, st === 'sym' ? .9 : .55]].forEach(([lw, al]) => { g.strokeStyle = rgb(ec, 1.15, al*(.75 + .25*Math.sin(time*.005))); g.lineWidth = lw*(o.scale || 1); g.beginPath(); fe.forEach(k2 => { const [a, b] = k2.split(',').map(Number); g.moveTo(VP[a][0], VP[a][1]); g.lineTo(VP[b][0], VP[b][1]); }); g.stroke(); }); g.restore(); }
+  if (!jud && (st === 'jazz' || st === 'orch' || st === 'sym' || st === 'harp' || st === 'grim' || st === 'tome' || st === 'gilt')){ g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; const fe = new Set(); faces.forEach(F => F.f.vi.forEach((a, i) => { const b = F.f.vi[(i + 1)%3]; fe.add(Math.min(a, b) + ',' + Math.max(a, b)); }));
+    [[6, st === 'sym' || st === 'tome' ? .3 : .16], [2, st === 'sym' || st === 'tome' ? .9 : .55]].forEach(([lw, al]) => { g.strokeStyle = rgb(ec, 1.15, al*(.75 + .25*Math.sin(time*.005))); g.lineWidth = lw*(o.scale || 1); g.beginPath(); fe.forEach(k2 => { const [a, b] = k2.split(',').map(Number); g.moveTo(VP[a][0], VP[a][1]); g.lineTo(VP[b][0], VP[b][1]); }); g.stroke(); }); g.restore(); }
   if (o.glint != null && o.glint > 0 && o.glint < 1){ g.save(); g.globalCompositeOperation = 'lighter'; const x = ox - A*1.4 + o.glint*A*2.8, gr = g.createLinearGradient(x - 20, 0, x + 20, 0); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.5, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); poly(hull(VP)); g.clip(); g.fillStyle = gr; g.fillRect(x - 20, oy - A*2, 40, A*4); g.restore(); }
   g.restore();
 }
@@ -5189,7 +5228,7 @@ function w4Sky(){
   cx.restore();
 }
 function w4Px(x, y, n, sp = 5, cols){ const C = cols || ['#ffe6a0', '#fff6e0', '#ffc860']; for (let i = 0; i < n; i++){ const an = Math.random()*Math.PI*2, v = sp*(.3 + Math.random()); W4S.p.push({x, y, vx: Math.cos(an)*v, vy: Math.sin(an)*v*.7 - 1.5, g: .07, life: 0, max: 50 + Math.random()*40, s: .8 + Math.random()*.6, rot: (Math.random() - .5)*.8, vr: (Math.random() - .5)*.1, col: C[Math.floor(Math.random()*C.length)], two: Math.random() < .3}); } if (W4S.p.length > 700) W4S.p.splice(0, W4S.p.length - 700); }
-function drawW4Front(){ if (W4F.on) w4fFront(); if (!W4S.p.length) return; cx.save(); cx.globalCompositeOperation = 'lighter';
+function drawW4Front(){ if (W4F.on) w4fFront(); if (W4G.on) w4gFront(); drawW4Pages(); if (!W4S.p.length) return; cx.save(); cx.globalCompositeOperation = 'lighter';
   W4S.p.forEach(p => { p.life++; p.x += p.vx; p.y += p.vy; p.vy += p.g; p.vx *= .985; p.rot += p.vr; const al = Math.min(1, (p.max - p.life)/18, p.life/4); noteG(cx, p.x, p.y, p.s, p.rot, p.col, al, p.two); }); cx.restore(); W4S.p = W4S.p.filter(p => p.life < p.max); }
 // 굴림 「선율 도약」: 오선을 따라 네 번 튀어 오르며 한 음씩 → 높이 뛰어올라 무대에 내려앉으며 화음과 음표 폭발
 function stepW4Roll(a){
@@ -5282,6 +5321,166 @@ function w4fFront(){ w4Ribbon(true);
   if (W4F.trail.length > 1){ cx.save(); cx.globalCompositeOperation = 'lighter'; cx.lineCap = 'round'; cx.lineJoin = 'round'; const tr = W4F.trail;
     [[10, .18], [3.4, .85]].forEach(([lw, al]) => { for (let i = 1; i < tr.length; i++){ const k = 1 - (perf - tr[i].t)/700; cx.strokeStyle = `rgba(255,226,150,${al*k})`; cx.lineWidth = lw*k + .5; cx.beginPath(); cx.moveTo(tr[i - 1].x, tr[i - 1].y); cx.lineTo(tr[i].x, tr[i].y); cx.stroke(); } });
     const p = tr[tr.length - 1]; if (perf - p.t < 80){ orbNeb(p.x, p.y, 26, '255,240,200', .9); orbStar(p.x, p.y, 3, '255,255,255', 1); } cx.restore(); } }
+/* =================== 환생 세계 2장 「잠든 도서관」 +21~+40 =================== */
+// 펄럭이는 종이 한 장
+function pageG(g, x, y, w, h, rot, flip, col, al){ if (al <= .01) return; g.save(); g.translate(x, y); g.rotate(rot); g.scale(Math.max(.08, Math.abs(Math.cos(flip))), 1); g.globalAlpha *= Math.min(1, al);
+  g.fillStyle = col; g.fillRect(-w/2, -h/2, w, h); g.fillStyle = 'rgba(90,60,30,.35)'; for (let k = 1; k < 4; k++) g.fillRect(-w/2 + w*.15, -h/2 + k*h/4.4, w*.7*(k === 3 ? .6 : 1), Math.max(.6, h*.03)); g.restore(); }
+// 금빛 글자 조각 (지어낸 기호)
+function glyphG(g, x, y, s, seed, col, al){ if (al <= .01) return; const r = rng(seed); g.save(); g.translate(x, y); g.scale(s, s); g.strokeStyle = col; g.globalAlpha *= Math.min(1, al); g.lineWidth = 1.4; g.lineCap = 'round'; g.beginPath();
+  for (let k = 0; k < 3; k++){ const a = r()*6.28, b = r()*6.28; g.moveTo(Math.cos(a)*5, Math.sin(a)*5); r() < .5 ? g.lineTo(Math.cos(b)*5, Math.sin(b)*5) : g.arc(0, 0, 3 + r()*2, a, b); } g.stroke(); g.restore(); }
+const W4LIB = (() => { const r = rng(5502), books = [], back = [];
+  const COL = [[128, 40, 40], [40, 72, 120], [56, 100, 64], [140, 104, 52], [92, 52, 116], [156, 124, 84], [70, 40, 30]];
+  for (let side = 0; side < 2; side++) for (let row = 0; row < 7; row++){ let u = 0; while (u < 1){ const w = .028 + r()*.034; books.push({side, row, u, w: w*.9, h: .62 + r()*.32, c: COL[Math.floor(r()*COL.length)], g: r()}); u += w; } }
+  for (let row = 0; row < 4; row++){ let u = 0; while (u < 1){ const w = .012 + r()*.014; back.push({row, u, w: w*.88, h: .6 + r()*.35, c: COL[Math.floor(r()*COL.length)], g: r()}); u += w; } }
+  const cand = []; for (let i = 0; i < 18; i++) cand.push({x: r(), y: r(), ph: r()*6, s: .7 + r()*.5});
+  const fly = []; for (let i = 0; i < 5; i++) fly.push({ph: r()*6, y: r(), sp: .4 + r()*.6, c: COL[i]});
+  const pg = []; for (let i = 0; i < 12; i++) pg.push({ph: r()*6, x: r(), y: r(), sp: .3 + r()*.5});
+  return {books, back, cand, fly, pg}; })();
+function w4Book(g, x, y, s, flap, c, al){ // 날아다니는 책: 가운데 등 + 펄럭이는 두 표지
+  const sp = Math.sin(flap)*.9; g.save(); g.translate(x, y); g.scale(s, s); g.globalAlpha *= al;
+  [-1, 1].forEach(sd => { const tx = sd*20*Math.cos(sp*.6), ty = -14*Math.sin(Math.abs(sp)) - 2; g.fillStyle = rgb(c, sd < 0 ? .8 : 1.05); g.beginPath(); g.moveTo(0, -8); g.lineTo(tx, ty - 7); g.lineTo(tx, ty + 7); g.lineTo(0, 8); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(246,232,200,.9)'; g.beginPath(); g.moveTo(0, -6); g.lineTo(tx*.88, ty - 5 + 3); g.lineTo(tx*.88, ty + 5 + 3); g.lineTo(0, 6); g.closePath(); g.fill(); });
+  g.fillStyle = 'rgba(232,190,100,.9)'; g.fillRect(-1.2, -8, 2.4, 16); g.restore(); }
+function w4Sky2(){
+  const t = perf, X = die.x, sy = die.y + A*.62, hz = sy - 46, lv = Math.min(1, Math.max(0, (S.lv - W4C1)/(W4C2 - W4C1))), G = W4G.on ? W4G : null, dk = G ? G.dark : 0, lt = 1 - dk*.85;
+  cx.save();
+  const bg = cx.createLinearGradient(0, 0, 0, hz); bg.addColorStop(0, '#06070f'); bg.addColorStop(.6, '#121628'); bg.addColorStop(1, '#1e1824'); cx.fillStyle = bg; cx.fillRect(-40, -40, W + 80, hz + 60);
+  // 가운데 높은 아치 창 + 달빛
+  { const wx = 450, wy0 = 18, wy1 = 176, ww = 66; cx.save(); cx.beginPath(); cx.moveTo(wx - ww, wy1); cx.lineTo(wx - ww, wy0 + ww); cx.arc(wx, wy0 + ww, ww, Math.PI, 0); cx.lineTo(wx + ww, wy1); cx.closePath(); const wg = cx.createLinearGradient(0, wy0, 0, wy1); wg.addColorStop(0, '#2a3e70'); wg.addColorStop(1, '#14203e'); cx.fillStyle = wg; cx.fill(); cx.clip();
+      cx.globalCompositeOperation = 'lighter'; orbNeb(wx + 18, wy0 + 50, 60, '200,220,255', .5*lt); orbStar(wx + 18, wy0 + 50, 14, '240,246,255', .9*lt); for (let i = 0; i < 14; i++){ const r3 = rng(i*17 + 3); orbStar(wx - ww + r3()*ww*2, wy0 + r3()*140, .8 + r3(), '220,230,255', (.4 + .5*Math.sin(t*.003 + i))*lt); } cx.restore();
+    cx.strokeStyle = 'rgba(30,24,30,.95)'; cx.lineWidth = 5; cx.beginPath(); cx.moveTo(wx, wy0); cx.lineTo(wx, wy1); cx.moveTo(wx - ww, wy0 + 96); cx.lineTo(wx + ww, wy0 + 96); cx.stroke(); cx.lineWidth = 7; cx.beginPath(); cx.moveTo(wx - ww, wy1); cx.lineTo(wx - ww, wy0 + ww); cx.arc(wx, wy0 + ww, ww, Math.PI, 0); cx.lineTo(wx + ww, wy1); cx.stroke();
+    // 달빛 기둥
+    cx.save(); cx.globalCompositeOperation = 'lighter'; const sg = cx.createLinearGradient(0, wy0, 0, sy + 20); sg.addColorStop(0, `rgba(170,200,255,${.16*lt})`); sg.addColorStop(1, `rgba(170,200,255,${.05*lt})`); cx.fillStyle = sg; cx.beginPath(); cx.moveTo(wx - ww, wy1 - 40); cx.lineTo(wx + ww, wy1 - 40); cx.lineTo(X + A*3.2, sy + 10); cx.lineTo(X - A*2.2, sy + 10); cx.closePath(); cx.fill();
+    for (let i = 0; i < 30; i++){ const r3 = rng(i*31 + 5), u = r3(), y = wy1 + ((t*.008*(.4 + r3()) + r3()*200)%(sy - wy1)), k = (y - wy1)/(sy - wy1), xl = wx - ww + (X - A*2.2 - wx + ww)*k, xr = wx + ww + (X + A*3.2 - wx - ww)*k; orbStar(xl + (xr - xl)*u, y, .9, '220,232,255', .55*lt*(.5 + .5*Math.sin(t*.004 + i))); } cx.restore(); }
+  // 뒤 벽 책장 (창 아래)
+  { const x0 = 250, x1 = 650, y0 = 186, y1 = hz - 2, rh = (y1 - y0)/4; cx.fillStyle = '#1a1008'; cx.fillRect(x0, y0, x1 - x0, y1 - y0);
+    W4LIB.back.forEach(b => { const bx = x0 + 6 + b.u*(x1 - x0 - 12), by1 = y0 + (b.row + 1)*rh - 3, bh = (rh - 6)*b.h; cx.fillStyle = rgb(b.c, (.55 + b.g*.3)*lt); cx.fillRect(bx, by1 - bh, b.w*(x1 - x0 - 12), bh); });
+    cx.fillStyle = '#2a1a0c'; for (let k = 0; k <= 4; k++) cx.fillRect(x0, y0 + k*rh - 2, x1 - x0, 4); }
+  // 양옆 벽 책장 (멀어질수록 작아짐)
+  [0, 1].forEach(side => { const P = (u, v) => { const x = side ? W + 30 - u*(W + 30 - 650) : -30 + u*(250 + 30), top = -20 + u*(186 + 20), bot = H + 20 - u*(H + 20 - hz); return [x, top + (bot - top)*v]; };
+    const quad = (u0, v0, u1, v1) => { const a = P(u0, v0), b = P(u1, v0), c = P(u1, v1), d = P(u0, v1); cx.beginPath(); cx.moveTo(a[0], a[1]); cx.lineTo(b[0], b[1]); cx.lineTo(c[0], c[1]); cx.lineTo(d[0], d[1]); cx.closePath(); };
+    quad(0, 0, 1, 1); cx.fillStyle = '#1a1008'; cx.fill();
+    W4LIB.books.forEach(b => { if (b.side !== side) return; const v1 = (b.row + 1)/7 - .008, v0 = v1 - (1/7 - .02)*b.h; quad(b.u, v0, b.u + b.w, v1); const glow = lv > .3 && b.g > .86 ? .35*Math.max(0, Math.sin(t*.002 + b.g*30)) : 0; cx.fillStyle = rgb(b.c, (.45 + b.g*.35 + glow)*lt*(.6 + .4*(1 - b.u))); cx.fill(); });
+    for (let k = 0; k <= 7; k++){ quad(0, k/7 - .006, 1, k/7 + .006); cx.fillStyle = '#3a2410'; cx.fill(); } });
+  // 떠 있는 촛불
+  { const n = 10 + Math.round(lv*8); for (let i = 0; i < n; i++){ const c = W4LIB.cand[i], x = 110 + c.x*680, y = 36 + c.y*150 + Math.sin(t*.0012 + c.ph)*6, s = c.s, fl = .8 + .2*Math.sin(t*.02 + c.ph*3);
+      cx.fillStyle = 'rgba(240,228,200,.9)'; cx.fillRect(x - 2.5*s, y, 5*s, 15*s); cx.save(); cx.globalCompositeOperation = 'lighter'; orbNeb(x, y - 4*s, 22*s, '255,190,110', .45*fl*lt + .1); cx.fillStyle = `rgba(255,220,150,${.95*fl})`; cx.beginPath(); cx.ellipse(x, y - 4*s, 2.4*s, 5*s*fl, 0, 0, Math.PI*2); cx.fill(); cx.restore(); } }
+  // 날아다니는 책 + 떠다니는 종이
+  W4LIB.fly.forEach((f, i) => { const x = ((t*.018*f.sp + f.ph*190)%1150) - 120, y = 70 + f.y*120 + Math.sin(t*.0018 + f.ph)*18; w4Book(cx, x, y, .9 + f.sp*.3, t*.012 + f.ph, f.c, .9*lt); });
+  W4LIB.pg.forEach((p, i) => { const x = ((t*.012*p.sp + p.x*1000)%1100) - 100, y = 40 + p.y*200 + Math.sin(t*.002 + p.ph)*24; pageG(cx, x, y, 12, 16, Math.sin(t*.0015 + p.ph)*.6, t*.004*p.sp + p.ph, 'rgba(240,228,196,.85)', .75*lt); });
+  // 바닥 + 둥근 양탄자
+  { const fg = cx.createLinearGradient(0, hz, 0, H); fg.addColorStop(0, '#2a1a10'); fg.addColorStop(1, '#0c0704'); cx.fillStyle = fg; cx.fillRect(-40, hz, W + 80, H - hz + 40);
+    cx.save(); cx.translate(X, sy + 6); cx.scale(1, .3); [[A*4.6, '#3a0c14'], [A*4.2, '#6a1a22'], [A*3.9, '#3a0c14'], [A*3.4, '#24304a']].forEach(([r, c]) => { cx.fillStyle = c; cx.beginPath(); cx.arc(0, 0, r, 0, Math.PI*2); cx.fill(); });
+      cx.strokeStyle = 'rgba(214,170,90,.7)'; cx.lineWidth = 3; cx.beginPath(); cx.arc(0, 0, A*4.25, 0, Math.PI*2); cx.stroke(); cx.setLineDash([8, 10]); cx.beginPath(); cx.arc(0, 0, A*3.65, 0, Math.PI*2); cx.stroke(); cx.setLineDash([]);
+      // 마법서 단계부터: 양탄자 위 마법진
+      if (S.lv >= 36 || G){ const al = G ? .9 : .5 + .2*Math.sin(t*.003); cx.globalCompositeOperation = 'lighter'; cx.strokeStyle = `rgba(170,140,255,${al})`; cx.lineWidth = 2; cx.beginPath(); cx.arc(0, 0, A*3.2, 0, Math.PI*2); cx.stroke(); for (let k = 0; k < 24; k++){ const an = k/24*Math.PI*2 + t*.0005; cx.beginPath(); cx.moveTo(Math.cos(an)*A*3.0, Math.sin(an)*A*3.0); cx.lineTo(Math.cos(an)*A*3.2, Math.sin(an)*A*3.2); cx.stroke(); } cx.beginPath(); for (let k = 0; k <= 6; k++){ const an = k*Math.PI*4/6 - t*.0004; k ? cx.lineTo(Math.cos(an)*A*3, Math.sin(an)*A*3) : cx.moveTo(Math.cos(an)*A*3, Math.sin(an)*A*3); } cx.stroke(); }
+    cx.restore(); }
+  // 주사위 발판: 펼쳐진 큰 책 (굴릴 때 책장이 넘어감)
+  w4OpenBook(X, sy, 1, lt);
+  if (G) w4gBack();
+  cx.restore();
+}
+function w4OpenBook(X, sy, sc, lt){ const pw = A*2.5*sc, pd = A*.95*sc, e = (perf - W4S.stamp)/700, rip = e >= 0 && e < 1 ? Math.sin(e*14)*(1 - e)*6 : 0;
+  cx.fillStyle = '#4a1418'; cx.beginPath(); cx.moveTo(X - pw - 8, sy - pd*.32 + 4); cx.lineTo(X, sy - pd*.4 - 2); cx.lineTo(X + pw + 8, sy - pd*.32 + 4); cx.lineTo(X + pw + 8, sy + pd*.36 + 8); cx.lineTo(X, sy + pd*.44 + 10); cx.lineTo(X - pw - 8, sy + pd*.36 + 8); cx.closePath(); cx.fill();
+  cx.strokeStyle = 'rgba(220,176,90,.8)'; cx.lineWidth = 1.5; cx.stroke();
+  [-1, 1].forEach(sd => { const pg = cx.createLinearGradient(X, 0, X + sd*pw, 0); pg.addColorStop(0, `rgba(${180*lt + 40|0},${160*lt + 30|0},${120*lt + 20|0},1)`); pg.addColorStop(.25, `rgba(${236*lt + 10|0},${222*lt + 10|0},${186*lt + 10|0},1)`); pg.addColorStop(1, `rgba(${214*lt + 10|0},${196*lt + 10|0},${156*lt + 10|0},1)`); cx.fillStyle = pg;
+    cx.beginPath(); cx.moveTo(X, sy - pd*.4); cx.quadraticCurveTo(X + sd*pw*.5, sy - pd*.5 - 6 - rip, X + sd*pw, sy - pd*.32); cx.lineTo(X + sd*pw, sy + pd*.36); cx.quadraticCurveTo(X + sd*pw*.5, sy + pd*.3 - rip, X, sy + pd*.44); cx.closePath(); cx.fill();
+    cx.strokeStyle = 'rgba(90,60,30,.3)'; cx.lineWidth = 1; for (let k = 1; k < 7; k++){ const v = -.32 + k*.095; cx.beginPath(); cx.moveTo(X + sd*pw*.12, sy + pd*v); cx.lineTo(X + sd*pw*(k === 6 ? .5 : .88), sy + pd*(v + .02)); cx.stroke(); } });
+  // 넘어가는 책장들
+  const fl = W4S.flip; if (fl >= 0 && fl < 1){ for (let i = 0; i < 6; i++){ const u = Math.max(0, Math.min(1, fl*1.6 - i*.12)); if (u <= 0 || u >= 1) continue; const an = Math.PI*u, tx = X + Math.cos(an)*pw, ty = sy - Math.sin(an)*pw*.55 - pd*.05;
+      cx.fillStyle = `rgba(246,236,210,${.95*lt + .05})`; cx.beginPath(); cx.moveTo(X, sy - pd*.4); cx.quadraticCurveTo((X + tx)/2, (sy - pd*.4 + ty)/2 - 14, tx, ty - pd*.35); cx.lineTo(tx, ty + pd*.35); cx.quadraticCurveTo((X + tx)/2, (sy + pd*.4 + ty)/2 - 14, X, sy + pd*.44); cx.closePath(); cx.fill(); cx.strokeStyle = 'rgba(120,90,50,.4)'; cx.stroke(); } } }
+// 굴림 「책장 넘기기」: 큰 책의 책장이 휘리릭 넘어가며 주사위를 띄움 → 날리는 종이 사이로 돌다가 → 책 위에 탁 내려앉으며 종이가 흩날림
+function stepW4Roll2(a){
+  const t = Math.min(1, (perf - a.t0)/a.dur), cl = v => Math.max(0, Math.min(1, v)), ease = u => u < .5 ? 4*u*u*u : 1 - Math.pow(-2*u + 2, 3)/2;
+  const X = () => die.x, CY = () => die.y - die.h - A*.35;
+  die.x = a.x0 + (a.x1 - a.x0)*ease(cl(t/.3)); die.y = a.y1;
+  W4S.flip = t < .04 ? -1 : t < .34 ? (t - .04)/.3 : -1;
+  if (t >= .04 && t < .34 && perf - (a.tk || 0) > 45){ a.tk = perf; tone(2200 + Math.random()*900, .02, 'triangle', .006); }
+  die.h = t < .12 ? 0 : t < .3 ? 150*Math.sin(cl((t - .12)/.18)*Math.PI/2) : t < .56 ? 150 + Math.sin((t - .3)*24)*8 : t < .72 ? 150*(1 - Math.pow(cl((t - .56)/.16), 2)) : t < .82 ? 22*Math.sin(cl((t - .72)/.1)*Math.PI) : 0;
+  if (t >= .12 && !a.up){ a.up = 1; tone(392, .25, 'sine', .02, 784); for (let i = 0; i < 18; i++) W4S.pg.push({x: X() + (Math.random() - .5)*A*3, y: die.y, vx: (Math.random() - .5)*4, vy: -4 - Math.random()*4, g: .06, rot: Math.random()*6, vr: (Math.random() - .5)*.2, fl: Math.random()*6, fv: .2 + Math.random()*.2, life: 0, max: 80}); }
+  if (t > .3 && t < .56 && Math.random() < .35){ const an = Math.random()*Math.PI*2; W4S.pg.push({x: X() + Math.cos(an)*A*2.4, y: CY() + Math.sin(an)*A*.8, vx: -Math.sin(an)*3, vy: Math.cos(an)*1 - .5, g: .02, rot: Math.random()*6, vr: .1, fl: Math.random()*6, fv: .3, life: 0, max: 50}); }
+  const er = t < .7 ? ease(cl(t/.7))*.6 : .6 + .4*ease(cl((t - .7)/.06));
+  die.rx = a.rx0 + (TARGET[a.pip][0] - a.rx0)*er; die.ry = a.ry0 + (TARGET[a.pip][1] - a.ry0)*er; die.rz = (TARGET[a.pip][2] || 0)*er;
+  if (t >= .72 && !a.ld){ a.ld = 1; W4S.stamp = perf; const YY = die.y + A*.4; shake = 24*juice(); hitstop(140); punch(.15); die.sq = .26;
+    tone(90, .12, 'sine', .14); tone(1568, .5, 'sine', .016); tone(2093, .45, 'sine', .01, null, .05); tone(523, .3, 'triangle', .02);
+    for (let i = 0; i < 3; i++) ring(X(), YY + 8, i%2 ? 'rgba(200,210,255,' : 'rgba(240,226,190,', 6 + i*3.5, 40 + i*12, true);
+    for (let i = 0; i < 34; i++){ const an = Math.random()*Math.PI, v = 3 + Math.random()*5; W4S.pg.push({x: X() + (Math.random() - .5)*A*2, y: YY - 10, vx: Math.cos(an)*v*1.4, vy: -Math.sin(an)*v, g: .07, rot: Math.random()*6, vr: (Math.random() - .5)*.25, fl: Math.random()*6, fv: .2 + Math.random()*.25, life: 0, max: 70 + Math.random()*40}); }
+    burst(X(), YY - 6, 20, 'rgba(220,200,160,.6)', 3, {g: -.01, life: 50, size: 6}); }
+  if (die.h > 10 && Math.random() < .5) trailFx();
+  if (t >= 1){ W4S.flip = -1; land(); }
+}
+W4S.pg = []; W4S.lt = []; W4S.flip = -1;
+function drawW4Pages(){ if (!W4S.pg.length && !W4S.lt.length) return;
+  W4S.pg.forEach(p => { p.life++; p.x += p.vx; p.y += p.vy; p.vy += p.g; p.vx *= .98; p.vy = Math.min(p.vy, 2.2); p.rot += p.vr; p.fl += p.fv; pageG(cx, p.x, p.y, 13, 17, p.rot, p.fl, '#f4e8c8', Math.min(1, (p.max - p.life)/20)); });
+  W4S.pg = W4S.pg.filter(p => p.life < p.max); if (W4S.pg.length > 500) W4S.pg.splice(0, W4S.pg.length - 500);
+  cx.save(); cx.globalCompositeOperation = 'lighter';
+  W4S.lt.forEach(p => { p.life++; if (p.tx != null){ const k = Math.min(1, p.life/p.max); p.x += (p.tx - p.x)*.06*(1 + k*2); p.y += (p.ty - p.y)*.06*(1 + k*2); } else { p.x += p.vx; p.y += p.vy; p.vy += p.g || 0; } glyphG(cx, p.x, p.y, p.s, p.seed, p.col, Math.min(1, (p.max - p.life)/12)); });
+  cx.restore(); W4S.lt = W4S.lt.filter(p => p.life < p.max); if (W4S.lt.length > 600) W4S.lt.splice(0, W4S.lt.length - 600); }
+// ---- +40 「만권의 서」: 서가의 책들이 모두 날아올라 주사위 둘레를 돌고, 책이 펼쳐지며 금빛 글자가 주사위로 빨려 들고, 마법진이 떠오르다 → 책들이 한꺼번에 탁 닫히며 대폭발 · 거대한 책이 펼쳐지며 빛기둥 · 종이 눈보라 · 마지막엔 책이 닫히고 금빛 봉인
+const W4G = {on: false, dark: 0, fly: 0, open: 0, circ: 0, shut: 0, wave: -1, pillar: 0, seal: 0, books: []};
+function stepW4fRoll2(a){
+  const t = Math.min(1, (perf - a.t0)/a.dur), cl = v => Math.max(0, Math.min(1, v)), ease = u => u < .5 ? 4*u*u*u : 1 - Math.pow(-2*u + 2, 3)/2;
+  const X = () => die.x, CY = () => die.y - die.h - A*.35;
+  if (!a.init){ a.init = 1; const r = rng(Math.floor(Math.random()*1e6)), C = [[128, 40, 40], [40, 72, 120], [56, 100, 64], [140, 104, 52], [92, 52, 116], [70, 40, 30]];
+    W4G.books = []; for (let i = 0; i < 30; i++){ const ring2 = i%3, side = r() < .5 ? 0 : 1; W4G.books.push({ring: ring2, a0: r()*Math.PI*2, d: .1 + r()*.2, sx: side ? 820 + r()*80 : 20 + r()*80, sy: 60 + r()*300, c: C[Math.floor(r()*C.length)], ph: r()*6, seed: Math.floor(r()*1e5)}); }
+    Object.assign(W4G, {on: true, dark: 0, fly: 0, open: 0, circ: 0, shut: 0, wave: -1, pillar: 0, seal: 0}); a.ph = 0; tone(220, .6, 'sine', .03, 110); }
+  die.x = a.x0 + (450 - a.x0)*ease(cl(t/.06)); die.y = a.y1;
+  W4G.dark = t < .08 ? cl(t/.08)*.8 : t < .6 ? .8 : t < .66 ? .8*(1 - cl((t - .6)/.06)) : 0;
+  W4G.fly = t < .08 ? 0 : t < .56 ? cl((t - .08)/.25) : 1;
+  W4G.open = t < .3 ? 0 : t < .36 ? cl((t - .3)/.06) : t < .55 ? 1 : 1 - cl((t - .55)/.02);
+  W4G.circ = t < .32 ? 0 : t < .58 ? cl((t - .32)/.08) : t < .62 ? 1 : 1 - cl((t - .62)/.18);
+  W4G.shut = t < .55 ? 0 : cl((t - .55)/.05);
+  W4G.pillar = t < .6 ? 0 : t < .64 ? cl((t - .6)/.04) : 1 - cl((t - .64)/.26);
+  W4G.seal = t < .86 ? 0 : cl((t - .86)/.06);
+  if (t < .08) die.h = 70*ease(cl(t/.08)); else if (t < .5) die.h = 70 + Math.sin((t - .08)*22)*6 + 60*cl((t - .3)/.2); else if (t < .58) die.h = 130 + 10*Math.sin((t - .5)*60); else if (t < .6) die.h = 140*(1 - Math.pow(cl((t - .58)/.02), 2)); else if (t < .66){ const u = (t - .6)/.06; die.h = 26*4*u*(1 - u); } else die.h = 0;
+  // 책이 날아오를 때 펄럭이는 소리
+  if (t >= .08 && t < .4 && perf - (a.tk || 0) > 60){ a.tk = perf; tone(1800 + Math.random()*1200, .02, 'triangle', .006); }
+  [[.1, 220], [.18, 262], [.26, 330], [.34, 392], [.42, 440], [.5, 523]].forEach(([tt, f2], k) => { if (t >= tt && a.ph === k){ a.ph++; tone(f2, .6, 'sine', .03); tone(f2*1.5, .5, 'triangle', .012, null, .04); } });
+  // 펼쳐진 책에서 금빛 글자가 주사위로
+  if (W4G.open > .2 && t < .55 && Math.random() < .9){ const B = w4gBookPos(); const b = B[Math.floor(Math.random()*B.length)]; W4S.lt.push({x: b.x, y: b.y, tx: X(), ty: CY(), life: 0, max: 50, s: .9 + Math.random()*.5, seed: Math.floor(Math.random()*1e5), col: Math.random() < .7 ? 'rgba(255,220,140,1)' : 'rgba(200,180,255,1)'}); }
+  if (t >= .55 && !a.sh){ a.sh = 1; for (let k = 0; k < 6; k++) tone(80 + k*6, .06, 'sine', .07, null, k*.02); shake = 20; }
+  const er = t < .58 ? ease(cl(t/.58))*.7 : .7 + .3*ease(cl((t - .58)/.04));
+  die.rx = a.rx0 + (TARGET[a.pip][0] - a.rx0)*er; die.ry = a.ry0 + (TARGET[a.pip][1] - a.ry0)*er; die.rz = (TARGET[a.pip][2] || 0)*er;
+  // 대폭발
+  if (t >= .6 && !a.boom){ a.boom = 1; a.bt = perf; const YY = die.y + A*.3; W4S.stamp = perf; W4S.flip = 0; a.fl0 = perf;
+    flash = {c: '240,226,190', a: 1}; setTimeout(() => flash = {c: '255,255,255', a: .8}, 90); shake = 68*juice(); hitstop(340); punch(.26); die.sq = .36; die.glow = 2;
+    raysUntil = perf + 4500; raysCol = '#ffe6a0';
+    for (let i = 0; i < 8; i++) ring(X(), YY, i%2 ? 'rgba(255,255,255,' : 'rgba(255,220,140,', 7 + i*3, 50 + i*12, i < 4);
+    for (let i = 0; i < 260; i++){ const an = Math.random()*Math.PI*2, v = 3 + Math.random()*11; W4S.pg.push({x: X(), y: YY - 30, vx: Math.cos(an)*v, vy: Math.sin(an)*v*.6 - 3, g: .05, rot: Math.random()*6, vr: (Math.random() - .5)*.3, fl: Math.random()*6, fv: .15 + Math.random()*.3, life: 0, max: 90 + Math.random()*70}); }
+    for (let i = 0; i < 120; i++){ const an = Math.random()*Math.PI*2, v = 2 + Math.random()*8; W4S.lt.push({x: X(), y: YY - 40, vx: Math.cos(an)*v, vy: Math.sin(an)*v*.7 - 2, g: .03, life: 0, max: 70 + Math.random()*50, s: 1 + Math.random(), seed: Math.floor(Math.random()*1e5), col: 'rgba(255,224,150,1)'}); }
+    [262, 330, 392, 523, 659, 784, 1047, 1568].forEach((f2, k) => tone(f2, .9, 'sine', .022, null, k*.035)); tone(65, .6, 'sine', .2); tone(196, .5, 'triangle', .02);
+    setTimeout(() => [1568, 2093, 2637].forEach((f2, k) => tone(f2, .6, 'sine', .012, null, k*.08)), 450); }
+  if (a.boom){ W4G.wave = cl((perf - a.bt)/1800); W4S.flip = cl((perf - a.fl0)/900); if (W4S.flip >= 1) W4S.flip = -1; }
+  // 종이 눈보라
+  if (t >= .63 && t < .86 && Math.random() < .8) W4S.pg.push({x: 30 + Math.random()*840, y: -20, vx: (Math.random() - .5)*1.2, vy: 1 + Math.random()*1.5, g: .01, rot: Math.random()*6, vr: (Math.random() - .5)*.08, fl: Math.random()*6, fv: .1 + Math.random()*.15, life: 0, max: 200});
+  // 마지막: 금빛 봉인
+  if (t >= .86 && !a.sl){ a.sl = 1; tone(1047, .5, 'sine', .022); tone(1319, .5, 'sine', .016, null, .06); tone(1568, .6, 'sine', .014, null, .12); tone(98, .15, 'sine', .1); shake = Math.max(shake, 12); for (let i = 0; i < 3; i++) ring(X(), die.y + A*.62, 'rgba(255,214,120,', 5 + i*3, 30 + i*10, true); }
+  if (die.h > 10 && Math.random() < .4) trailFx();
+  if (t >= 1){ W4G.on = false; W4S.flip = -1; land(); }
+}
+function w4gBookPos(){ const T = perf, X = die.x, Y = die.y - die.h - A*.35, out = [];
+  W4G.books.forEach((b, i) => { const k = Math.min(1, Math.max(0, (W4G.fly - b.d)/(1 - b.d))), e = k*k*(3 - 2*k), an = b.a0 + T*.0011*(b.ring%2 ? -1 : 1)*(1 + W4G.open), R = A*(2.3 + b.ring*.75)*(1 - W4G.shut*.92), rx = X + Math.cos(an)*R*1.25, ry = Y + Math.sin(an)*R*.34 - (b.ring - 1)*A*.7*(1 - W4G.shut);
+    out.push({x: b.sx + (rx - b.sx)*e, y: b.sy + (ry - b.sy)*e, z: Math.sin(an), b, k}); }); return out; }
+function w4gBooks(front){ if (W4G.fly <= 0 || W4G.shut >= 1) return; w4gBookPos().forEach(p => { if ((p.z > 0) !== front || p.k <= 0) return; const flap = W4G.open > 0 ? 1.4*W4G.open*(1 - W4G.shut) + Math.sin(perf*.01 + p.b.ph)*.15 : perf*.014 + p.b.ph;
+  if (W4G.open > .3){ cx.save(); cx.globalCompositeOperation = 'lighter'; orbNeb(p.x, p.y - 4, 26, '255,220,140', .35*W4G.open*(1 - W4G.shut)); cx.restore(); } w4Book(cx, p.x, p.y, 1.05 + p.z*.15, flap, p.b.c, Math.min(1, p.k*3)); }); }
+function w4gBack(){ const T = perf, X = die.x, sy = die.y + A*.62, Y = die.y - die.h - A*.35;
+  if (W4G.dark > .01){ cx.fillStyle = `rgba(4,4,10,${W4G.dark})`; cx.fillRect(-40, -40, W + 80, H + 80); }
+  // 세워진 마법진 (주사위 뒤)
+  if (W4G.circ > .01){ cx.save(); cx.globalCompositeOperation = 'lighter'; cx.translate(X, Y); const R = A*3.3*(.6 + .4*W4G.circ), al = W4G.circ;
+    [[R, 2.4], [R*.86, 1.2], [R*.55, 1.6]].forEach(([r, lw], k) => { cx.strokeStyle = `rgba(${k === 1 ? '200,170,255' : '255,214,130'},${.85*al})`; cx.lineWidth = lw; cx.beginPath(); cx.arc(0, 0, r, 0, Math.PI*2); cx.stroke(); });
+    cx.save(); cx.rotate(T*.0006); for (let k = 0; k < 20; k++){ const an = k/20*Math.PI*2; glyphG(cx, Math.cos(an)*R*.93, Math.sin(an)*R*.93, 1.1, k*7 + 3, 'rgba(255,224,150,1)', al); } cx.restore();
+    cx.save(); cx.rotate(-T*.0009); cx.strokeStyle = `rgba(200,170,255,${.8*al})`; cx.lineWidth = 1.4; for (let s2 = 0; s2 < 2; s2++){ cx.beginPath(); for (let k = 0; k <= 3; k++){ const an = k*Math.PI*2/3 + s2*Math.PI; k ? cx.lineTo(Math.cos(an)*R*.86, Math.sin(an)*R*.86) : cx.moveTo(Math.cos(an)*R*.86, Math.sin(an)*R*.86); } cx.stroke(); } cx.restore();
+    orbNeb(0, 0, R*1.2, '180,150,255', .2*al); cx.restore(); }
+  // 빛기둥
+  if (W4G.pillar > .01){ cx.save(); cx.globalCompositeOperation = 'lighter'; const pw = A*(1.2 + W4G.pillar), pg = cx.createLinearGradient(X - pw, 0, X + pw, 0); pg.addColorStop(0, 'rgba(255,230,170,0)'); pg.addColorStop(.5, `rgba(255,240,200,${.6*W4G.pillar})`); pg.addColorStop(1, 'rgba(255,230,170,0)'); cx.fillStyle = pg; cx.fillRect(X - pw, -40, pw*2, sy + 40); cx.restore(); }
+  // 퍼지는 종이 고리
+  if (W4G.wave >= 0 && W4G.wave < 1){ const e = W4G.wave; cx.save(); cx.globalCompositeOperation = 'lighter'; cx.translate(X, sy); cx.scale(1, .32); for (let li = 0; li < 3; li++){ cx.strokeStyle = `rgba(240,226,190,${(1 - e)*.8})`; cx.lineWidth = 3*(1 - e) + .6; cx.beginPath(); cx.arc(0, 0, A*2 + e*700 + li*14, 0, Math.PI*2); cx.stroke(); } cx.restore(); }
+  w4gBooks(false); }
+function w4gFront(){ w4gBooks(true);
+  // 금빛 봉인 (마지막)
+  if (W4G.seal > .01){ const X = die.x, sy = die.y + A*.62, s = W4G.seal; cx.save(); cx.translate(X, sy + 4); cx.scale(1, .32); cx.globalCompositeOperation = 'lighter'; const R = A*(3.6 - s*.8);
+    cx.strokeStyle = `rgba(255,214,120,${.9*s})`; cx.lineWidth = 4; cx.beginPath(); cx.arc(0, 0, R, 0, Math.PI*2); cx.stroke(); cx.lineWidth = 1.6; cx.beginPath(); cx.arc(0, 0, R*.88, 0, Math.PI*2); cx.stroke();
+    cx.beginPath(); for (let k = 0; k <= 8; k++){ const an = k*Math.PI*2*3/8 - Math.PI/2; k ? cx.lineTo(Math.cos(an)*R*.86, Math.sin(an)*R*.86) : cx.moveTo(Math.cos(an)*R*.86, Math.sin(an)*R*.86); } cx.stroke(); orbNeb(0, 0, R*1.1, '255,214,120', .25*s); cx.restore(); } }
 /* =================== 2세계 2장 「보석 금고」 (보석 +1 ~ +10) · 20면체 보석 주사위 (눈 1~20) =================== */
 const W3T2 = [20, 22, 23, 25, 26, 28, 29, 31, 32, 34];
 const dieN = () => S.world === 4 ? 8 : S.world === 3 ? (S.lv > W3C1 ? 20 : 10) : 6;
@@ -9554,6 +9753,8 @@ function drawOmFx(front){
   }
 }
 function stepRoll(){
+  if (anim.w4g) return stepW4fRoll2(anim);
+  if (anim.w4r2) return stepW4Roll2(anim);
   if (anim.w4f) return stepW4fRoll(anim);
   if (anim.w4r) return stepW4Roll(anim);
   if (anim.vf) return stepVfRoll(anim);
@@ -9877,7 +10078,7 @@ function awaken(){
 }
 async function forge(){
   if (busy() || S.lv >= MAX) return;
-  if (S.world === 4 && S.lv >= W4MAX){ float('환생 세계 2장은 곧 열려요', 450, 120, '#ffe8a0', 30); return; }
+  if (S.world === 4 && S.lv >= W4MAX){ float('환생 세계 3장은 곧 열려요', 450, 120, '#ffe8a0', 30); return; }
   if (S.world === 3 && S.lv >= W3MAX){ float('2세계 3장은 곧 열려요', 450, 120, '#ffe8a0', 30); return; }
   if (S.world === 3 && S.lv === W3C1) return vaultRitual();
   if (S.world === 3 && S.lv > W3C1) return vaultForge();
@@ -9999,7 +10200,9 @@ function resolveForge(kind){
     if (S.lv === MAX1 && !S.won2){ S.won2 = true; log(`창세 주사위 완성! 이제 각성할 수 있어요`, 'y'); setTimeout(() => { float('창세 주사위 완성!!', 450, 90, '#ffffff', 50); raysUntil = perf + 4000; raysCol = '#ffffff'; SFX.fanfare(); }, 600); }
     if (S.world === 2 && S.lv >= W2C1 && !S.w2c1){ S.w2c1 = true; log('거울 군주 주사위 완성!!! 이제 그림자 극장으로 넘어갈 수 있어요', 'y'); setTimeout(() => { float('거울 군주 주사위 완성!!!', 450, 90, '#e0d4ff', 56); float('그림자 의식으로 2장 「그림자 극장」', 450, 160, '#c8b8ff', 28); raysUntil = perf + 8000; raysCol = '#c8a0ff'; flash = {c: '255,255,255', a: 1}; shake = 40; tone(523, .5, 'sine', .05); tone(784, .5, 'sine', .04, null, .15); tone(1175, .6, 'sine', .03, null, .3); }, 700); }
     if (S.world === 3 && S.lv >= W3C1 && !S.w3c1){ S.w3c1 = true; log('시티 코어 주사위 완성!!! 이제 보석 금고로 들어갈 수 있어요', 'y'); setTimeout(() => { float('시티 코어 주사위 완성!!!', 450, 90, '#9afcff', 56); float('금고 해킹으로 2장 「보석 금고」', 450, 160, '#ff9ae8', 28); raysUntil = perf + 8000; raysCol = '#9afcff'; flash = {c: '255,255,255', a: 1}; shake = 44; tone(523, .5, 'sine', .05); tone(784, .5, 'sine', .04, null, .15); tone(1047, .6, 'sine', .03, null, .3); }, 800); }
-    if (S.world === 4 && S.lv >= W4C1 && !S.w4c1){ S.w4c1 = true; log('교향곡 주사위 완성!!! 선율의 홀을 끝까지 연주했어요 · 환생 세계 2장은 곧 열려요', 'y'); setTimeout(() => { float('교향곡 주사위 완성!!!', 450, 90, '#ffe6a0', 56); raysUntil = perf + 6000; raysCol = '#ffd870'; SFX.fanfare(); w4Px(450, 200, 120, 10); }, 500); }
+    if (S.world === 4 && S.lv > W4C1 && !S.w4c2o){ S.w4c2o = true; log('📚 환생 세계 2장 「잠든 도서관」이 열렸어요 · 양피지부터 만권의 서까지', 'y'); setTimeout(() => { float('📚 잠든 도서관', 450, 100, '#f0e0b8', 54); raysUntil = perf + 3000; raysCol = '#c8d8ff'; W4S.stamp = perf; W4S.flip = 0; setTimeout(() => W4S.flip = -1, 900); }, 400); }
+    if (S.world === 4 && S.lv >= W4C2 && !S.w4c2){ S.w4c2 = true; log('만권의 서 완성!!! 잠든 도서관의 모든 책을 깨웠어요 · 환생 세계 3장은 곧 열려요', 'y'); setTimeout(() => { float('만권의 서 완성!!!', 450, 90, '#fff0c0', 56); raysUntil = perf + 6000; raysCol = '#ffe6a0'; SFX.fanfare(); }, 500); }
+    if (S.world === 4 && S.lv >= W4C1 && !S.w4c1){ S.w4c1 = true; log('교향곡 주사위 완성!!! 선율의 홀을 끝까지 연주했어요 · 다음 강화로 2장 「잠든 도서관」이 열려요', 'y'); setTimeout(() => { float('교향곡 주사위 완성!!!', 450, 90, '#ffe6a0', 56); raysUntil = perf + 6000; raysCol = '#ffd870'; SFX.fanfare(); w4Px(450, 200, 120, 10); }, 500); }
     if (S.lv === MAX0 && !S.won && S.world !== 2 && S.world !== 3 && S.world !== 4){ S.won = true; log(`별빛 주사위 완성! 이제 초월할 수 있어요`, 'y'); float('별빛 주사위 완성!', 450, 90, '#c4a6ff', 44);
       for (let i=0;i<5;i++) setTimeout(() => { burst(150+Math.random()*600, 80+Math.random()*200, 50, ['#ffd25a','#c4a6ff','#6fffe0'][i%3], 8, {type:'spark'}); SFX.coin(); }, i*250); }
     settle();
@@ -11326,7 +11529,7 @@ function awCosmosSky(){
   cx.save(); cx.globalCompositeOperation = 'lighter'; cx.strokeStyle = `rgba(255,240,200,${.5*(1 - ph)})`; cx.lineWidth = 8*(1 - ph) + 1; cx.beginPath(); cx.arc(X, cy, r, 0, Math.PI*2); cx.stroke(); cx.restore();
 }
 function drawAwBack(){
-  if (S.world === 4){ w4Sky(); return; }
+  if (S.world === 4){ S.lv > W4C1 ? w4Sky2() : w4Sky(); return; }
   if (S.world === 3){ w3Sky(); return; }
   if (S.world === 2){ w2Sky(); return; }
   if (!awOn()) return;
@@ -13226,7 +13429,7 @@ function render(){
   const L = S.lv, maxed = L >= (S.world === 4 ? W4MAX : S.world === 3 ? W3MAX : S.world === 2 ? W2MAX : MAX), b = busy(), G = fmtK;
   if (TARGET._w !== tgKey()) applyTargets();
   { const wb = $('worldBar'), on = w2Open(); wb.hidden = !on; if (on){ const w2 = S.world === 2, nr = RELICS.filter((r, i) => w1Best() >= r.L).length;
-    if (S.world === 4){ $('worldName').innerHTML = `♻️ <b>환생 세계 · 선율의 홀</b> <small>8면체 주사위 · 예전 세계는 그대로 보관 중</small>`; $('worldBtn').textContent = `🌍 1세계로`; $('worldBtn').disabled = b; }
+    if (S.world === 4){ $('worldName').innerHTML = `♻️ <b>환생 세계 · ${S.lv > W4C1 ? '잠든 도서관' : '선율의 홀'}</b> <small>8면체 주사위 · 예전 세계는 그대로 보관 중</small>`; $('worldBtn').textContent = `🌍 1세계로`; $('worldBtn').disabled = b; }
     else if (S.world === 3){ $('worldName').innerHTML = `🏙️ <b>2세계 · 네온 시티</b> <small>10면체 주사위 · 1세계 ${lvW1()} 보관 중</small>`; $('worldBtn').textContent = `🌍 1세계로`; $('worldBtn').disabled = b; }
     else $('worldName').innerHTML = w2 ? `🌌 <b>균열 · 거울 세계</b> <small>유물 ${nr}개 · 1세계 ${lvW1()} 안전하게 보관 중</small>` : `🌍 <b>1세계</b> <small>${S.wSave && S.wSave[2] ? '균열 ' + (S.wSave[2].lv > W2C3 ? '성계 +' + (S.wSave[2].lv - W2C3) : S.wSave[2].lv > W2C2 ? '심해 +' + (S.wSave[2].lv - W2C2) : S.wSave[2].lv > W2C1 ? '그림자 +' + (S.wSave[2].lv - W2C1) : '거울 +' + S.wSave[2].lv) + ' 보관 중' : '균열의 문이 열려 있어요'}</small>`; if (S.world !== 3 && S.world !== 4){ $('worldBtn').textContent = w2 ? `🌍 1세계로 (${lvW1()})` : '🌌 균열로'; $('worldBtn').disabled = b; }
     wb.classList.toggle('w3', S.world === 3); wb.classList.toggle('w4', S.world === 4); w3BarRender(b); w4BarRender(b); } }
@@ -13254,7 +13457,7 @@ function render(){
   $('fFail').innerHTML = tmS ? '<span class="warn">1 하락</span> (천공 +1 아래로는 안 내려가요) · 85% 넘게 유지하고 성공하면 +2' : acS ? '<span class="warn">1 하락</span> (연금술 +1 아래로는 안 내려가요) · 모두 잇고 성공하면 +2' : stS ? '<span class="warn">1 하락</span> (폭풍 +1 아래로는 안 내려가요) · 여섯 번 모두 막고 성공하면 +2' : skS ? '<span class="warn">1 하락</span> (벚꽃 +1 아래로는 안 내려가요) · 여덟 장 모두 맞히고 성공하면 +2' : arS ? '<span class="warn">1 하락</span> (오락실 +1 아래로는 안 내려가요) · 한 칸도 안 잃고 5층을 쌓고 성공하면 +2' : pxS ? '<span class="warn">1 하락</span> (불사조 +1 아래로는 안 내려가요) · 85% 넘게 유지하고 성공하면 +2' : sdS ? '<span class="warn">1 하락</span> (사막 +1 아래로는 안 내려가요) · 스카라베를 찾고 성공하면 +2' : mkS ? '<span class="warn">1 하락</span> (수묵 +1 아래로는 안 내려가요) · 끝까지 다 맞히고 성공하면 +2' : crS ? '<span class="warn">1 하락</span> (결정 +1 아래로는 안 내려가요) · 5번 이상 깎고 성공하면 +2' : ckS ? '<span class="warn">1 하락</span> (태엽 +1 아래로는 안 내려가요) · 더블로 성공하면 +2' : ygS ? '목표를 넘치면 <span class="warn">−1</span>, 덜 자란 채 멈추면 유지 (근원 +1 아래로는 안 내려가요)' : olS ? '1:2면 <span class="warn">−1</span>, 0:2면 <span class="bad">−2</span> (천계 +1 아래로는 안 내려가요)' : etS ? '고른 카드에 따라 <span class="warn">−1~2</span> 또는 유지 (영원 +1 아래로는 안 내려가요)' : infS ? '<span class="warn">이번 연쇄로 오른 단계가 전부 날아감</span>' : dz ? (L - MAX2 >= 5 ? '<span class="warn">1 하락</span>' : '그대로 유지') : maxed || ritual ? '—' : L === MAX0 + 1 || L === MAX1 + 1 || L === MAX3 + 1 ? '그대로 유지' : L >= 5 ? '<span class="warn">1 하락</span>' : '그대로 유지';
   $('fBreak').innerHTML = tmS ? '<span class="ok">없음</span>' : acS ? '<span class="ok">없음</span>' : stS ? '<span class="ok">없음</span>' : skS ? '<span class="ok">없음</span>' : arS ? '<span class="ok">없음</span>' : pxS ? '<span class="ok">없음</span>' : sdS ? '<span class="ok">없음</span> · 🐍 코브라를 고르면 보너스 −1' : mkS ? '<span class="ok">없음</span> · 틀리면 그때까지 맞힌 수 −1 만큼만 보너스' : crS ? '<span class="ok">없음</span> · 금이 가면 보너스 −1로 바로 판정' : ckS ? '<span class="ok">없음</span> · ⚙ 칸에 멈추면 보너스 −2' : ygS ? '<span class="ok">없음</span>' : olS ? '<span class="ok">없음</span>' : etS ? '<span class="ok">없음</span>' : infS ? '<span class="bad">1·1이면 시작 단계에서 1 더 하락</span>' : dz ? '<span class="ok">없음 (실력으로만)</span>' : maxed || ritual ? '—' : L > MAX3 ? '<span class="bad">1·1이면 태초 해제 (신기로)</span>' : L > MAX1 ? '<span class="bad">1·1이면 각성 해제 (초월 +10으로)</span>' : L > MAX0 ? '<span class="bad">1·1이면 초월 해제 (+20으로)</span>' : L >= 10 ? '<span class="bad">1·1 또는 합 4 이하</span>' : L >= 5 ? '<span class="bad">1·1</span>' : '<span class="ok">없음</span>';
   $('fPity').textContent = `${S.pity}회 (판정 +${bonus}, 최대 +3)`;
-  if (maxed){ $('pbar').innerHTML = ''; $('plegend').textContent = S.world === 4 ? '환생 세계 1장 완료 · 교향곡 주사위 · 2장은 곧 열려요' : S.world === 3 ? '2세계 2장 완료 · 크라운 다이아 주사위 · 3장은 곧 열려요' : S.world === 2 ? '균열 4장 완료 · 별의 요람 주사위 · 5장은 곧 열려요' : '1세계 완주 · 천공 주사위 · 균열의 문이 열렸어요'; }
+  if (maxed){ $('pbar').innerHTML = ''; $('plegend').textContent = S.world === 4 ? '환생 세계 2장 완료 · 만권의 서 주사위 · 3장은 곧 열려요' : S.world === 3 ? '2세계 2장 완료 · 크라운 다이아 주사위 · 3장은 곧 열려요' : S.world === 2 ? '균열 4장 완료 · 별의 요람 주사위 · 5장은 곧 열려요' : '1세계 완주 · 천공 주사위 · 균열의 문이 열렸어요'; }
   else if (ritual && tmR){ $('pbar').innerHTML = '<i style="width:100%;background:linear-gradient(90deg,#2a58a8,#cfe2f8,#fff2d8,#cfe2f8,#2a58a8)"></i>'; $('plegend').textContent = '연금술을 넘어 1세계의 마지막 · 천공으로 · 별가루 1638400'; }
   else if (tmS){ $('pbar').innerHTML = '<i style="width:35%;background:#6a9ae0"></i><i style="width:30%;background:#d8b060"></i><i style="width:35%;background:#6a9ae0"></i>'; $('plegend').innerHTML = `<span>금빛 칸 ${Math.round(balW(L)*100)} · 추 ×${balF(L).toFixed(1)}</span><span>85% 넘게 유지 +2</span>`; }
   else if (ritual && acR){ $('pbar').innerHTML = '<i style="width:100%;background:linear-gradient(90deg,#06041a,#3a2660,#ffd27a,#3a2660,#06041a)"></i>'; $('plegend').textContent = '폭풍을 넘어 연금술 단계로 · 별가루 819200'; }
