@@ -15608,9 +15608,13 @@ async function cloudPush(){ if (!CS.ref || window.__noSave) return; if (CS.busy)
     const snap = await CS.ref.get(), d = snap.exists ? snap.data() : null;
     if (d && d.j && (!HAD_LOCAL || (d.at || 0) > (S.savedAt || 0) + 1000)){
       const o = await readCode(d.j);
+      // 새로고침하지 않고 바로 적용 (앱 안에서는 새로고침 뒤 저장이 비어 계속 되풀이되던 문제)
       const apply = () => { if (busy() || (typeof RG !== 'undefined' && RG.busy)) return setTimeout(apply, 800);
         o.log = [{text: '☁️ 계정에 백업된 진행을 불러왔어요', cls: 'y'}].concat(o.log || []).slice(0, 40);
-        window.__noSave = true; try { localStorage.setItem('dice-forge-v3', JSON.stringify(o)); } catch(e){} location.reload(); };
+        Object.keys(S).forEach(k => delete S[k]); Object.assign(S, fresh(), o); HAD_LOCAL = true;
+        try { TARGET._w = null; } catch(e){} try { die.visible = true; } catch(e){}
+        try { dispGold = S.gold; } catch(e){} save(); try { render(); } catch(e){} CS.ready = true;
+        addEventListener('pagehide', () => { if (CS.ready) cloudPush(); }); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && CS.ready) cloudPush(); }); };
       apply(); return;
     }
     CS.ready = true; cloudPush();
