@@ -1253,6 +1253,7 @@ const isRitual = L => S.world !== 2 && S.world !== 3 && S.world !== 4 && (L === 
 const TARGETS = [3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,12, 0, 7,8,8,9,9,10,10,11,11, 0, 8,8,9,9,10,10,11,11,12, 0,0,0,0,0,0,0,0,0,0,0, 9,9,10,10,11,11,12,12,13, 0, 8,9,9,10,10,11,11,12,12, 0, 7,8,8,9,9,10,10,11,11, 0, 7,7,7,7,7,7,7,7,7, 0, 7,7,7,7,7,7,7,7,7, 0, 9,9,10,10,10,11,11,11,12, 0, 10,10,11,11,11,12,12,13,13, 0, 11,11,12,12,12,13,13,14,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14];
 /* =================== 업데이트 로그 (새 것이 위) =================== */
 const UPDATES = [
+  {v: '7.4.1', t: '재부팅 연출 매끄럽게', it: ['무너지기 직전 화면이 「응답 없음」처럼 잠깐 굳었다가 그 모습 그대로 조각나 떨어져요', '떨어지는 조각이 까만 화면 속으로 스르르 사라지고 「재부팅 중…」 글씨와 막대가 부드럽게 나타났다 사라져요 (중간에 원래 화면이 번쩍 보이던 것 고침)', '재부팅 뒤에는 오류 창 · 찢어짐 · 빠진 타일이 사라진 깨끗한 세계였다가 천천히 다시 지직거려요']},
   {v: '7.4', t: '👾 환생 세계 12장 「글리치 월드」 · 🌬️ 새 놀이 「바람 가르기」', it: ['초차원(+130) 다음 강화로 12장이 열려요 · 글리치 +1 ~ +10', '강화 기믹 「픽셀 복구」: 그림 속 지직거리는 칸을 눌러 고쳐요 · 망가진 칸은 옆으로 번져요 · 멀쩡한 칸을 누르면 실수(3번이면 끝) · 후반엔 잠깐 깜빡이는 가짜 칸도 나와요', '빨리 다 고치면 보너스 · 실수 없이 빨리 고치면 두 단계!', '주사위 6종: 깨진 픽셀 · 잡음 · 액정 균열 · 오류 창 · 블루스크린 · 재부팅', '배경: 흘러내리는 16진수 · 지직거리는 신호 파형 · 떠다니는 오류 창 · 빠진 타일 바닥 · 가끔 화면이 찢어져요', '굴림 「프레임 드랍」: 주사위가 뚝뚝 끊기며 떠오르고 RGB로 갈라지다 순간이동하듯 꽂혀요', '+140 「재부팅」: 오류 창이 쏟아지고 화면이 찢어지다 → 세상이 픽셀로 무너져 떨어지고 → 까만 화면에 「재부팅 중…」 → 위에서부터 새로 그려지며 주사위가 RGB 빛으로 터져요', '🌬️ 놀이 탭에 「바람 가르기」 추가: 화살표 방향으로 쓸기 · 빨강은 반대 · 금 ×3 · 두 겹 · 도는 화살표 · 25연속 돌풍 타임 · 많이 가를수록 골드와 별가루']},
   {v: '7.3', t: '🧊 환생 세계 11장 「4차원 방」 · 강화 기믹 「그림자 맞추기」', it: ['천풍(+120) 다음 강화로 11장이 열려요 · 4차원 +1 ~ +10', '강화 기믹: 4차원으로 도는 초입방체의 그림자가 점선 모양과 딱 겹칠 때 눌러요 (화면 터치 · 스페이스) · 3~4라운드', '아주 정확 ✨ · 비슷 ◆ 만큼 보너스 · 전부 ✨면 두 단계! · 단계가 오르면 도는 속도가 빨라지고 라운드가 늘어요', '주사위 6종: 초입방체 · 클라인 병 · 뫼비우스 · 초구 · 펜테랙트 · 초차원', '배경: 끝없이 이어지는 정육면체 복도 · 떠다니는 초입방체 · 사각 발판', '굴림 「차원 회전」: 주사위를 감싼 초입방체가 4차원으로 돌며 안팎이 뒤집히다 주사위 속으로 접혀 들어가요', '+130 「초차원」: 초입방체가 방 전체만큼 커져 돌다가 → 정육면체 여덟 개의 십자 그물로 펼쳐지고 → 한 점으로 접히는 정적 → 사각 고리가 4차원 바깥으로 쏟아져요']},
   {v: '7.2', t: '🌬️ 환생 세계 10장 「바람의 언덕」 · 강화 기믹 「바람 가르기」', it: ['천뢰(+110) 다음 강화로 10장이 열려요 · 바람 +1 ~ +10 · 처음으로 밝은 낮 하늘!', '강화 기믹: 화살표가 뜨면 그 방향으로 화면을 쓸어요 · 빨간 화살표는 반대 방향! · 누르기만 해서는 안 돼요 (PC는 끌기나 방향키)', '실수 3번이면 끝 · 많이 가를수록 보너스 · 전부 빠르게 가르면 두 단계! · 단계가 오르면 대각선이 섞이고 빨라지고 빨간 화살표가 늘어요', '주사위 6종: 민들레 씨 · 종이연 · 풍차 · 돌개바람 · 구름바다 · 천풍', '배경: 파란 하늘 · 뭉게구름 · 언덕과 풍차 · 날리는 연 · 바람에 물결치는 풀밭 · 민들레 씨', '굴림 「돌개바람」: 회오리가 풀잎과 민들레 씨를 감아 주사위를 들어 올리다 확 흩어지고, 착지하면 풀이 둥글게 누워요', '+120 「천풍」: 노을 속 거대한 회오리가 주사위를 하늘로 → 구름을 뚫고 구름 바다 위로 → 바람이 멎는 순간 해가 떠올라 빛살이 터지고 바람 고리가 구름 바다를 둥글게 갈라요', '9장 뇌운 신전: 돌기둥이 주사위를 가리지 않게 양옆으로 옮겼어요']},
@@ -7404,7 +7405,7 @@ function w4SkyC(){
   // 신호 파형 지평선
   cx.save(); cx.globalCompositeOperation = 'lighter'; cx.strokeStyle = `rgba(${c1},.7)`; cx.lineWidth = 2; cx.beginPath(); for (let x = -20; x <= W + 20; x += 6){ const gl = Math.random() < .03*(1 + W4V.glitch*5) ? (Math.random() - .5)*60 : 0, y = hz - 30 + Math.sin(x*.03 + t*.004)*10*(1 + W4V.glitch) + Math.sin(x*.11 - t*.007)*4 + gl; x === -20 ? cx.moveTo(x, y) : cx.lineTo(x, y); } cx.stroke(); cx.restore();
   // 떠다니는 오류 창 (주사위와 안 겹치게 양옆)
-  const nW = 2 + Math.round(lv*2); for (let i = 0; i < nW; i++){ const r3 = rng(i*97 + 3), side = i%2 ? 1 : -1, x = 450 + side*(230 + r3()*120) - 90, y = 64 + r3()*140 + Math.sin(t*.0007 + i)*8; if (Math.floor(t/90 + i*7)%37 === 0) continue; w4vWin(x, y, 180, 78, W4VMSG[(i + Math.floor(t/4000))%W4VMSG.length], .55 + fr*.2, i%2 ? '60,90,200' : '200,60,90'); }
+  const nW = 2 + Math.round(lv*2); for (let i = 0; i < nW; i++){ const r3 = rng(i*97 + 3), side = i%2 ? 1 : -1, x = 450 + side*(230 + r3()*120) - 90, y = 64 + r3()*140 + Math.sin(t*.0007 + i)*8; if (Math.floor(t/90 + i*7)%37 === 0 || fr > .98) continue; w4vWin(x, y, 180, 78, W4VMSG[(i + Math.floor(t/4000))%W4VMSG.length], .55*(1 - fr), i%2 ? '60,90,200' : '200,60,90'); }
   // 떨어지는 픽셀 조각
   cx.save(); for (let i = 0; i < 30 + Math.round(lv*30); i++){ const r3 = rng(i*29 + 11), sp = .04 + r3()*.06, y = (r3()*(H + 40) + t*sp)%(H + 40) - 20, x = Math.round((r3()*W)/8)*8, s2 = r3() < .3 ? 8 : 4; cx.fillStyle = `rgba(${r3() < .5 ? c1 : c2},${.25 + r3()*.4})`; cx.fillRect(x, Math.round(y/4)*4, s2, s2); } cx.restore();
   // 바닥: 빠진 타일이 있는 체크 바닥
@@ -7427,7 +7428,7 @@ function w4vPost(){ const w = cv.width, h = cv.height, sc = w/W;
   if (W4V.dis > 0 && W4V.snap){ cx.fillStyle = '#000'; cx.fillRect(0, 0, w, h); const B = 24*sc, e = (perf - W4V.disT)/1000; if (!W4V.blocks){ W4V.blocks = []; for (let y = 0; y < h; y += B) for (let x = 0; x < w; x += B) W4V.blocks.push({x, y, d: Math.random()*.5 + (1 - y/h)*.3, vx: (Math.random() - .5)*2*sc}); }
     W4V.blocks.forEach(b => { const u = Math.max(0, e - b.d); const yy = b.y + u*u*900*sc, xx = b.x + b.vx*u*60; if (yy > h) return; cx.globalAlpha = Math.max(0, 1 - u*.8); cx.drawImage(W4V.snap, b.x, b.y, B, B, xx, yy, B - 1, B - 1); }); cx.globalAlpha = 1; }
   // 재부팅 화면
-  if (W4V.boot > .01){ cx.fillStyle = `rgba(0,0,0,${Math.min(1, W4V.boot*1.5)})`; cx.fillRect(0, 0, w, h); if (W4V.boot > .5){ const p = Math.min(1, (W4V.boot - .5)*2); cx.fillStyle = '#e8eef8'; cx.font = `${Math.round(22*sc)}px ui-monospace, monospace`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText('주사위 세계 재부팅 중' + '.'.repeat(1 + Math.floor(perf/300)%3), w/2, h*.44); cx.strokeStyle = '#e8eef8'; cx.lineWidth = 2*sc; cx.strokeRect(w*.3, h*.52, w*.4, 14*sc); cx.fillRect(w*.3 + 3*sc, h*.52 + 3*sc, (w*.4 - 6*sc)*p, 8*sc); if (Math.floor(perf/400)%2) cx.fillRect(w*.3, h*.62, 10*sc, 18*sc); } }
+  if (W4V.boot > .01){ cx.fillStyle = `rgba(0,0,0,${W4V.boot})`; cx.fillRect(0, 0, w, h); if (W4V.bootTxt > .01){ const p = W4V.bootP || 0; cx.globalAlpha = W4V.bootTxt; cx.fillStyle = '#e8eef8'; cx.font = `${Math.round(22*sc)}px ui-monospace, monospace`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText('주사위 세계 재부팅 중' + '.'.repeat(1 + Math.floor(perf/300)%3), w/2, h*.44); cx.strokeStyle = '#e8eef8'; cx.lineWidth = 2*sc; cx.strokeRect(w*.3, h*.52, w*.4, 14*sc); cx.fillRect(w*.3 + 3*sc, h*.52 + 3*sc, (w*.4 - 6*sc)*p, 8*sc); if (Math.floor(perf/400)%2) cx.fillRect(w*.3, h*.62, 10*sc, 18*sc); cx.globalAlpha = 1; } }
   // 위에서부터 다시 그려짐
   if (W4V.reveal >= 0 && W4V.reveal < 1){ const ry = W4V.reveal*h; cx.fillStyle = '#000'; cx.fillRect(0, ry, w, h - ry); cx.globalCompositeOperation = 'lighter'; const gg = cx.createLinearGradient(0, ry - 30*sc, 0, ry + 4*sc); gg.addColorStop(0, 'rgba(255,255,255,0)'); gg.addColorStop(1, 'rgba(255,255,255,.95)'); cx.fillStyle = gg; cx.fillRect(0, ry - 30*sc, w, 34*sc); }
   cx.restore(); }
@@ -7439,7 +7440,7 @@ function w4vFront(){ const X = die.x, Y = die.y - die.h - A*.35, [c1, c2] = w4vC
   if (W4V.flare > .01){ const f = W4V.flare; cx.save(); cx.globalCompositeOperation = 'lighter'; ['255,60,60', '60,255,120', '80,120,255'].forEach((rc, k) => { cx.strokeStyle = `rgba(${rc},${.7*f})`; cx.lineWidth = 3 + f*3; const o = (k - 1)*8*f; cx.beginPath(); cx.moveTo(X - 640, Y + o); cx.lineTo(X + 640, Y + o); cx.stroke(); }); orbNeb(X, Y, 120*f + 20, '255,255,255', .8*f); cx.restore(); }
   w4vPost();
   // 기본 잡음: 가끔 찢어짐
-  if (VL() > W4C11 && !W4V.boot && W4V.reveal < 0) W4V.tear = Math.max(W4V.tear*.85, Math.random() < .012 + W4V.glitch*.2 ? .4 + Math.random()*.4 : 0); }
+  if (VL() > W4C11 && !W4V.boot && W4V.reveal < 0 && W4V.fresh < .3) W4V.tear = Math.max(W4V.tear*.85, Math.random() < .012 + W4V.glitch*.2 ? .4 + Math.random()*.4 : 0); }
 function w4vPix(x, y, n, sp, cols){ for (let i = 0; i < n; i++){ const a = Math.random()*Math.PI*2, v = sp*(.3 + Math.random()); W4V.pix.push({x, y, vx: Math.cos(a)*v, vy: Math.sin(a)*v - 3, s: Math.random() < .3 ? 8 : 4, c: cols[i%cols.length], life: 0, max: 50 + Math.random()*50}); } if (W4V.pix.length > 500) W4V.pix.splice(0, W4V.pix.length - 500); }
 function w4vPop(n){ const [c1] = w4vCol(); for (let i = 0; i < n; i++){ const side = Math.random() < .5 ? -1 : 1; W4V.wins.push({x: 450 + side*(150 + Math.random()*220) - 95, y: 30 + Math.random()*300, m: W4VMSG[Math.floor(Math.random()*W4VMSG.length)], t: perf + Math.random()*200, d: 900 + Math.random()*900, c: Math.random() < .5 ? '60,90,200' : '200,60,90'}); } if (W4V.wins.length > 40) W4V.wins.splice(0, W4V.wins.length - 40); }
 const w4vBeep = (f = 1000, d = .06, v = .012, dl = 0) => tone(f, d, 'square', v, null, dl);
@@ -7470,16 +7471,17 @@ function stepW4fRollC(a){
   const X = () => die.x, CY = () => die.y - die.h - A*.35;
   die.x = a.x0 + (450 - a.x0)*ease(cl(t/.06)); die.y = a.y1;
   if (t < .08) die.h = 110*ease(cl(t/.08)); else if (t < .4) die.h = 110 + Math.sin((t - .08)*14)*5 + (Math.random() - .5)*6*cl((t - .2)/.2); else if (t < B) die.h = 120; else if (t < .82) die.h = 120*(1 - Math.pow(cl((t - B)/.16), 2)); else if (t < .88){ const u = (t - .82)/.06; die.h = 22*4*u*(1 - u); } else die.h = 0;
-  W4V.glitch = t < .06 ? 0 : t < .4 ? cl((t - .06)/.34) : 0;
-  W4V.rgb = t > .1 && t < .4 ? cl((t - .1)/.3)*1.4 : 0;
-  if (t > .08 && t < .4 && perf - (a.pp || 0) > Math.max(70, 360 - (t - .08)*900)){ a.pp = perf; w4vPop(1 + Math.floor(t*4)); w4vBeep(600 + Math.random()*600, .05, .01); if (Math.random() < .5) W4V.tear = .5 + Math.random()*.6; }
+  W4V.glitch = t < .06 ? 0 : t < .37 ? cl((t - .06)/.31) : 0;
+  W4V.rgb = t > .1 && t < .37 ? cl((t - .1)/.27)*1.4 : 0;
+  if (t > .08 && t < .37 && perf - (a.pp || 0) > Math.max(70, 360 - (t - .08)*900)){ a.pp = perf; w4vPop(1 + Math.floor(t*4)); w4vBeep(600 + Math.random()*600, .05, .01); if (Math.random() < .5) W4V.tear = .5 + Math.random()*.6; }
   // 픽셀 붕괴
-  if (t >= .4 && !a.dis){ a.dis = 1; const c2c = document.createElement('canvas'); c2c.width = cv.width; c2c.height = cv.height; c2c.getContext('2d').drawImage(cv, 0, 0); W4V.snap = c2c; W4V.blocks = null; W4V.dis = 1; W4V.disT = perf; W4V.wins = []; W4V.tear = 0; tone(200, .8, 'sawtooth', .02, 40); for (let k = 0; k < 6; k++) w4vBeep(400 - k*50, .06, .012, k*.07); }
-  if (t >= .5) W4V.dis = 0;
-  W4V.boot = t < .5 ? 0 : t < .6 ? cl((t - .5)/.02)*(.5 + .5*cl((t - .51)/.09)) : t < .62 ? 1 : 0;
+  if (t >= .37 && !a.dis){ a.dis = 1; const c2c = document.createElement('canvas'); c2c.width = cv.width; c2c.height = cv.height; c2c.getContext('2d').drawImage(cv, 0, 0); W4V.snap = c2c; W4V.blocks = null; W4V.dis = 1; W4V.disT = perf + 360; W4V.tear = 0; W4V.rgb = 0; tone(98, .36, 'square', .012); tone(147, .36, 'square', .008); }
+  if (t >= .4 && !a.fall){ a.fall = 1; W4V.wins = []; tone(200, .8, 'sawtooth', .02, 40); for (let k = 0; k < 6; k++) w4vBeep(400 - k*50, .06, .012, k*.07); }
+  if (t >= .52) W4V.dis = 0;
+  W4V.boot = t < .45 ? 0 : t < .62 ? cl((t - .45)/.05) : 0; W4V.bootTxt = t < .51 ? 0 : t < .6 ? cl((t - .51)/.02) : t < .62 ? 1 - cl((t - .6)/.015) : 0; W4V.bootP = cl((t - .52)/.075);
   if (t >= .52 && !a.bp){ a.bp = 1; w4vBeep(1000, .12, .02); }
   if (t >= .6 && !a.bp2){ a.bp2 = 1; w4vBeep(1500, .1, .02); }
-  W4V.reveal = t < .62 ? -1 : t < B ? cl((t - .62)/.04) : -1; W4V.fresh = t > .62 ? Math.max(0, 1 - (t - .7)/.3) : 0;
+  W4V.reveal = t < .62 ? -1 : t < B ? cl((t - .62)/.04) : -1; W4V.fresh = t > .6 ? Math.max(0, 1 - Math.max(0, t - .8)/.2) : 0;
   if (t >= .62 && !a.rv){ a.rv = 1; W4V.snap = null; W4V.blocks = null; tone(220, .4, 'sine', .02, 880); }
   W4V.core = t < .58 ? 0 : t < B ? cl((t - .62)/.04) : Math.max(0, 1 - (t - B)/.12);
   if (t >= B && !a.boom){ a.boom = 1; a.bt = perf; W4V.pulse = perf; W4S.stamp = perf; flash = {c: '255,255,255', a: 1}; setTimeout(() => flash = {c: c1, a: .6}, 120); shake = 60*juice(); hitstop(360); punch(.26); die.glow = 2; raysUntil = perf + 4500; raysCol = '#f0fff8';
@@ -7491,7 +7493,7 @@ function stepW4fRollC(a){
   const er = t < .4 ? ease(cl(t/.4))*.7 : t < B ? .7 : .7 + .3*ease(cl((t - B)/.05));
   die.rx = a.rx0 + (TARGET[a.pip][0] - a.rx0)*er; die.ry = a.ry0 + (TARGET[a.pip][1] - a.ry0)*er; die.rz = (TARGET[a.pip][2] || 0)*er;
   if (t >= .82 && !a.ld){ a.ld = 1; die.sq = .24; W4V.pulse = perf; tone(70, .12, 'sine', .12); w4vPix(X(), die.y + A*.4, 40, 6, [c1, c2]); }
-  if (t >= 1){ Object.assign(W4V, {glitch: 0, rgb: 0, tear: 0, dis: 0, snap: null, blocks: null, boot: 0, reveal: -1, core: 0, flare: 0, fresh: 0, wins: []}); land(); }
+  if (t >= 1){ Object.assign(W4V, {glitch: 0, rgb: 0, tear: 0, dis: 0, snap: null, blocks: null, boot: 0, bootTxt: 0, bootP: 0, reveal: -1, core: 0, flare: 0, fresh: 0, wins: []}); land(); }
 }
 // ---- 강화 기믹 「픽셀 복구」: 그림 속 망가진 픽셀(지직거리는 칸)을 눌러 고쳐요. 망가진 칸은 옆으로 번져요 · 멀쩡한 칸을 누르면 실수
 let FXP = null;
