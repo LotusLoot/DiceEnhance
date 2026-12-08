@@ -372,6 +372,8 @@ body{padding-block:14px 32px}
 .label.subt{margin-top:6px;padding-top:10px;border-top:1px dashed var(--line)}
 body{padding-bottom:90px}
 .chainbox{border-color:#3affd8;background:rgba(58,255,216,.08)}
+.fxpbox{border-color:#5affa8;background:linear-gradient(180deg,rgba(90,255,168,.12),rgba(255,74,200,.07))}.fxpbox b{font-family:var(--display);font-weight:400;color:#eafff4}.fxpbox .iv{color:#5affa8;letter-spacing:.06em}.fxpbox small{display:block;color:var(--muted);font-size:.76rem}
+#wcv{width:min(92vw,400px,72vh*.5625);aspect-ratio:9/16;touch-action:none;cursor:grab;border-radius:16px}
 .hxbox{border-color:#7adcff;background:linear-gradient(180deg,rgba(110,220,255,.13),rgba(255,120,220,.07))}.hxbox b{font-family:var(--display);font-weight:400;color:#f0faff}.hxbox .iv{color:#9ae6ff;letter-spacing:.08em}.hxbox small{display:block;color:var(--muted);font-size:.76rem}
 .wgbox{border-color:#bfe8ff;background:linear-gradient(180deg,rgba(190,232,255,.16),rgba(180,230,140,.07))}.wgbox b{font-family:var(--display);font-weight:400;color:#ffffff}.wgbox .iv{color:#d8f4ff;letter-spacing:.04em}.wgbox small{display:block;color:var(--muted);font-size:.76rem}
 .mzbox{border-color:#9ab8ff;background:linear-gradient(180deg,rgba(140,170,255,.14),rgba(255,230,140,.05))}.mzbox b{font-family:var(--display);font-weight:400;color:#eef4ff}.mzbox .iv{color:#ffe890;letter-spacing:.04em}.mzbox small{display:block;color:var(--muted);font-size:.76rem}
@@ -624,6 +626,16 @@ body{padding-bottom:90px}
     </div>
   </div>
 </div>
+<div class="show" id="windcut" hidden>
+  <canvas id="wcv" aria-label="바람 가르기. 화살표 방향으로 화면을 쓸어요."></canvas>
+  <div class="showui">
+    <div class="ds" id="wcMsg">화살표 방향으로 화면을 쓸어요</div>
+    <div class="row">
+      <button class="btn-forge" id="wcAgain">시작</button>
+      <button class="btn-ghost" id="wcClose">닫기</button>
+    </div>
+  </div>
+</div>
 <div class="show" id="tower" hidden>
   <canvas id="tcv" aria-label="주사위 탑 쌓기. 화면을 누르면 주사위를 떨어뜨려요."></canvas>
   <div class="showui">
@@ -729,6 +741,7 @@ body{padding-bottom:90px}
   <div class="rerollbox mzbox" id="mzBox" hidden><div id="mzMsg"></div></div>
   <div class="rerollbox wgbox" id="wgBox" hidden><div id="wgMsg"></div></div>
   <div class="rerollbox hxbox" id="hxBox" hidden><div id="hxMsg"></div></div>
+  <div class="rerollbox fxpbox" id="fxpBox" hidden><div id="fxpMsg"></div></div>
   <div class="rerollbox vmbox" id="vmBox" hidden>
     <div id="vmMsg"></div>
     <div class="vmbtns" id="vmBtns"><button class="btn-forge" data-vm="0">1</button><button class="btn-forge" data-vm="1">2</button><button class="btn-forge" data-vm="2">3</button><button class="btn-forge" data-vm="3">4</button><button class="btn-forge" data-vm="4">5</button><button class="btn-forge" data-vm="5">6</button><button class="btn-forge" data-vm="6">7</button><button class="btn-forge" data-vm="7">8</button><button class="btn-forge" data-vm="8">9</button><button class="btn-forge" data-vm="9">10</button><button class="btn-forge" data-vm="10">11</button><button class="btn-forge" data-vm="11">12</button></div>
@@ -988,6 +1001,7 @@ body{padding-bottom:90px}
     <button class="towerbtn mergebtn" id="mgOpen"><b>🧩 주사위 합치기</b><span id="mgBest">같은 눈 3개를 붙이면 합쳐져요. 6이 셋이면 보석 폭발!</span></button>
     <button class="towerbtn pzbtn" id="pzOpen"><b>🎯 주사위 굴리기 퍼즐</b><span id="pzInfo">주사위를 데굴데굴 굴려서 맞는 숫자로 도착해요</span></button>
     <button class="towerbtn" id="twOpen"><b>🏗️ 주사위 탑 쌓기</b><span id="twBest">타이밍 맞춰 눌러서 주사위를 높이 쌓아요</span></button>
+    <button class="towerbtn wcbtn" id="wcOpen"><b>🌬️ 바람 가르기</b><span id="wcBestT">화살표 방향으로 화면을 쓸어요 · 빨강은 반대로!</span></button>
     <div class="subcard">
     <div class="subhead">🃏 베팅 게임 <small>포커 · 홀짝</small></div>
     <div class="label">거는 돈</div>
@@ -1127,7 +1141,7 @@ const MAX0 = 20, MAX1 = 30, MAX2 = 40, MAX3 = 50, MAX4 = 60, MAX5 = 70, MAX6 = 8
 //   // … → 태초 +1~+10 (51~60, 망치로 보너스를 모은 뒤 주사위 판정)
 //   // +20 → 초월 +1~+10 (21~30) → 각성 +1~+10 (31~40) → 단조 +1~+10 (41~50, 망치 박자로만)
 // ===== 환생 세계 (코드상 세계 4) · 1장 「선율의 홀」 +0~+20 · 8면체 주사위 (눈 1~8) =====
-const W4MAX = 130, W4C1 = 20, W4C2 = 40, W4C3 = 50, W4C4 = 60, W4C5 = 70, W4C6 = 80, W4C7 = 90, W4C8 = 100, W4C9 = 110, W4C10 = 120, W4C11 = 130;   // W4MAX = 지금까지 만든 끝 단계
+const W4MAX = 140, W4C1 = 20, W4C2 = 40, W4C3 = 50, W4C4 = 60, W4C5 = 70, W4C6 = 80, W4C7 = 90, W4C8 = 100, W4C9 = 110, W4C10 = 120, W4C11 = 130, W4C12 = 140;   // W4MAX = 지금까지 만든 끝 단계
 const W4CH = [0, 20, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150];   // 장 경계: 1·2장은 20단계, 3장(+41)부터는 10단계마다 새 세계 느낌
 const w4Floor = L => { let f = 0; W4CH.forEach(c => { if (c < L) f = c; }); return f; }, w4Next = L => W4CH.find(c => c > L) || W4MAX;
 const W4T = [3, 5, 5, 6, 6, 7, 7, 9, 9, 10, 10, 12, 12, 13, 13, 14, 14, 15, 15, 15,
@@ -1140,7 +1154,8 @@ const W4T = [3, 5, 5, 6, 6, 7, 7, 9, 9, 10, 10, 12, 12, 13, 13, 14, 14, 15, 15, 
   10, 9, 10, 11, 12, 13, 14, 15, 16, 17,
   10, 9, 10, 11, 12, 13, 14, 15, 16, 17,
   10, 9, 10, 11, 12, 13, 14, 15, 16, 17,
-  10, 9, 10, 11, 12, 13, 14, 15, 16, 17];   // 120→121은 11장 관문 (4차원 방 · 그림자 맞추기 보너스)   // 110→111은 10장 관문 (바람의 언덕 · 바람 가르기 보너스)   // 100→101은 9장 관문 (뇌운 신전 · 번개 기억 보너스)   // 90→91은 8장 관문 (성운 · 별 잇기 보너스)   // 80→81은 7장 관문 (태엽 시계탑 · 톱니 맞추기 보너스)   // 70→71은 6장 관문 (빛의 연구소 · 빛 반사 퍼즐 보너스가 있어서 목표가 한 칸 높음)   // 8면체 두 개의 합 (2~16) 기준
+  10, 9, 10, 11, 12, 13, 14, 15, 16, 17,
+  10, 9, 10, 11, 12, 13, 14, 15, 16, 17];   // 130→131은 12장 관문 (글리치 월드 · 픽셀 복구 보너스)   // 120→121은 11장 관문 (4차원 방 · 그림자 맞추기 보너스)   // 110→111은 10장 관문 (바람의 언덕 · 바람 가르기 보너스)   // 100→101은 9장 관문 (뇌운 신전 · 번개 기억 보너스)   // 90→91은 8장 관문 (성운 · 별 잇기 보너스)   // 80→81은 7장 관문 (태엽 시계탑 · 톱니 맞추기 보너스)   // 70→71은 6장 관문 (빛의 연구소 · 빛 반사 퍼즐 보너스가 있어서 목표가 한 칸 높음)   // 8면체 두 개의 합 (2~16) 기준
 const W4MATS = [
   {from:0,  name:'오르골',        face:'#7a4a26', edge:'#e8b860', pip:'#ffe6b0', glow:'#ffd890'},
   {from:3,  name:'하프',          face:'#f2e8d0', edge:'#d8a840', pip:'#6a4410', glow:'#ffe8a0'},
@@ -1212,15 +1227,21 @@ const W4MATS = [
   {from:127, name:'초구',         face:'#120c24', edge:'#c8aaff', pip:'#f6f0ff', glow:'#b89aff'},
   {from:129, name:'펜테랙트',     face:'#14120a', edge:'#ffecaa', pip:'#fffbea', glow:'#ffe496'},
   {from:130, name:'초차원',       face:'#060810', edge:'#ffffff', pip:'#ffffff', glow:'#e8f0ff'},
+  {from:131, name:'깨진 픽셀',    face:'#0a0c10', edge:'#6affb0', pip:'#eafff4', glow:'#5affa8'},
+  {from:133, name:'잡음',         face:'#2a2c32', edge:'#e0e4ee', pip:'#ffffff', glow:'#c8d0e0'},
+  {from:135, name:'액정 균열',    face:'#081420', edge:'#7adcff', pip:'#f0faff', glow:'#6ad4ff'},
+  {from:137, name:'오류 창',      face:'#200a0c', edge:'#ff6a6a', pip:'#fff0f0', glow:'#ff5a5a'},
+  {from:139, name:'블루스크린',   face:'#1840c0', edge:'#ffffff', pip:'#ffffff', glow:'#9ab8ff'},
+  {from:140, name:'재부팅',       face:'#06100c', edge:'#ffffff', pip:'#ffffff', glow:'#c8ffe8'},
 ];
-const W4STY = {'오르골': 'mbox', '하프': 'harp', '바이올린': 'violin', '그랜드 피아노': 'piano', '파이프 오르간': 'organ', '재즈': 'jazz', '오케스트라': 'orch', '교향곡': 'sym', '양피지': 'parch', '가죽 장정': 'leather', '깃펜': 'quill', '촛불 서가': 'candle', '금박 고서': 'gilt', '마법서': 'grim', '봉인된 금서': 'seal', '만권의 서': 'tome', '첫눈': 'snow', '고드름': 'icicle', '털실': 'knit', '극광': 'aurora', '눈꽃 결정': 'frost', '스노우볼': 'globe', '나무 팽이': 'wood', '구리 팽이': 'copper', '강철 팽이': 'steel', '화염 팽이': 'flame', '번개 팽이': 'thunder', '폭풍의 왕': 'king', '폭죽': 'cracker', '등불': 'lantern', '은빛 불꽃': 'sparkler', '금빛 국화': 'chrys', '홍염': 'peony', '천화': 'skyfire', '렌즈': 'lens', '광섬유': 'fiber', '홀로그램': 'holo', '레이저': 'laser', '플라스마': 'plasma', '광자핵': 'photon', '황동 톱니': 'brass', '태엽': 'spring', '진자': 'pendulum', '천문시계': 'astro', '모래시계': 'sand', '영겁': 'aeon', '성간 먼지': 'dust', '발광 성운': 'emis', '반사 성운': 'refl', '행성상 성운': 'plan', '초신성 잔해': 'snr', '창조의 기둥': 'pillar', '뇌운석': 'cloud', '정전기': 'static', '번개석': 'bolt', '뇌정': 'thunder', '폭풍의 눈': 'eye', '천뢰': 'tenrai', '민들레 씨': 'seed', '종이연': 'kite', '풍차': 'mill', '돌개바람': 'gust', '구름바다': 'cloudsea', '천풍': 'tenpu', '초입방체': 'hyper', '클라인 병': 'klein', '뫼비우스': 'mobius', '초구': 'hsphere', '펜테랙트': 'penteract', '초차원': 'hyperdim'};
+const W4STY = {'오르골': 'mbox', '하프': 'harp', '바이올린': 'violin', '그랜드 피아노': 'piano', '파이프 오르간': 'organ', '재즈': 'jazz', '오케스트라': 'orch', '교향곡': 'sym', '양피지': 'parch', '가죽 장정': 'leather', '깃펜': 'quill', '촛불 서가': 'candle', '금박 고서': 'gilt', '마법서': 'grim', '봉인된 금서': 'seal', '만권의 서': 'tome', '첫눈': 'snow', '고드름': 'icicle', '털실': 'knit', '극광': 'aurora', '눈꽃 결정': 'frost', '스노우볼': 'globe', '나무 팽이': 'wood', '구리 팽이': 'copper', '강철 팽이': 'steel', '화염 팽이': 'flame', '번개 팽이': 'thunder', '폭풍의 왕': 'king', '폭죽': 'cracker', '등불': 'lantern', '은빛 불꽃': 'sparkler', '금빛 국화': 'chrys', '홍염': 'peony', '천화': 'skyfire', '렌즈': 'lens', '광섬유': 'fiber', '홀로그램': 'holo', '레이저': 'laser', '플라스마': 'plasma', '광자핵': 'photon', '황동 톱니': 'brass', '태엽': 'spring', '진자': 'pendulum', '천문시계': 'astro', '모래시계': 'sand', '영겁': 'aeon', '성간 먼지': 'dust', '발광 성운': 'emis', '반사 성운': 'refl', '행성상 성운': 'plan', '초신성 잔해': 'snr', '창조의 기둥': 'pillar', '뇌운석': 'cloud', '정전기': 'static', '번개석': 'bolt', '뇌정': 'thunder', '폭풍의 눈': 'eye', '천뢰': 'tenrai', '민들레 씨': 'seed', '종이연': 'kite', '풍차': 'mill', '돌개바람': 'gust', '구름바다': 'cloudsea', '천풍': 'tenpu', '초입방체': 'hyper', '클라인 병': 'klein', '뫼비우스': 'mobius', '초구': 'hsphere', '펜테랙트': 'penteract', '초차원': 'hyperdim', '깨진 픽셀': 'deadpix', '잡음': 'noise', '액정 균열': 'crack', '오류 창': 'errwin', '블루스크린': 'bsod', '재부팅': 'reboot'};
 function w4Look(L){ const m = mat(L) || W4MATS[0]; return {id:'base', face:m.face, edge:m.edge, pip:m.pip, trail:m.glow, neon:m.glow, glow:m.glow, auraCol:m.glow, faceHue:false, pipStyle:'round', gem:false, trim:'gold', st: W4STY[m.name] || 'mbox', w4: true}; }
 function w3BestAll(){ return S.world === 3 ? S.best : ((S.wSave && S.wSave[3] && S.wSave[3].best) || 0); }
 const w4Open = () => S.world === 4 || !!S.w4open || w3BestAll() >= W3MAX;
 function w4BarRender(b){ const bt = $('w4Btn'); if (!bt) return; const open = w4Open(), on = open && S.world !== 4; bt.hidden = !on; if (!on) return;
   if (!S.w4open){ S.w4open = true; log('♻️ 환생의 문이 열렸어요! 새 세계에서 처음부터 다시 시작해요 (지금 세계들은 그대로 보관돼요)', 'y'); float('♻️ 환생이 열렸어요!', 450, 120, '#fff0c8', 40); }
   bt.textContent = S.wSave && S.wSave[4] ? '♻️ 환생 세계로' : '♻️ 환생하기'; bt.disabled = b; }
-const lvText = L => S.world === 4 ? (L > W4C10 ? `4차원 +${L - W4C10}` : L > W4C9 ? `바람 +${L - W4C9}` : L > W4C8 ? `뇌운 +${L - W4C8}` : L > W4C7 ? `성운 +${L - W4C7}` : L > W4C6 ? `시계탑 +${L - W4C6}` : L > W4C5 ? `연구소 +${L - W4C5}` : L > W4C4 ? `축제 +${L - W4C4}` : L > W4C3 ? `팽이 +${L - W4C3}` : L > W4C2 ? `설국 +${L - W4C2}` : L > W4C1 ? `서고 +${L - W4C1}` : `선율 +${L}`) : S.world === 3 ? (L > W3C1 ? `보석 +${L - W3C1}` : `네온 +${L}`) : S.world === 2 ? (L > W2C3 ? `성계 +${L - W2C3}` : L > W2C2 ? `심해 +${L - W2C2}` : L > W2C1 ? `그림자 +${L - W2C1}` : `거울 +${L}`) : L > MAX17 ? `천공 +${L - MAX17}` : L > MAX16 ? `연금술 +${L - MAX16}` : L > MAX15 ? `폭풍 +${L - MAX15}` : L > MAX14 ? `벚꽃 +${L - MAX14}` : L > MAX13 ? `오락실 +${L - MAX13}` : L > MAX12 ? `불사조 +${L - MAX12}` : L > MAX11 ? `사막 +${L - MAX11}` : L > MAX10 ? `수묵 +${L - MAX10}` : L > MAX9 ? `결정 +${L - MAX9}` : L > MAX8 ? `태엽 +${L - MAX8}` : L > MAX7 ? `근원 +${L - MAX7}` : L > MAX6 ? `천계 +${L - MAX6}` : L > MAX5 ? `영원 +${L - MAX5}` : L > MAX4 ? `무한 +${L - MAX4}` : L > MAX3 ? `태초 +${L - MAX3}` : L > MAX2 ? `단조 +${L - MAX2}` : L > MAX1 ? `각성 +${L - MAX1}` : L > MAX0 ? `초월 +${L - MAX0}` : `+${L}`;
+const lvText = L => S.world === 4 ? (L > W4C11 ? `글리치 +${L - W4C11}` : L > W4C10 ? `4차원 +${L - W4C10}` : L > W4C9 ? `바람 +${L - W4C9}` : L > W4C8 ? `뇌운 +${L - W4C8}` : L > W4C7 ? `성운 +${L - W4C7}` : L > W4C6 ? `시계탑 +${L - W4C6}` : L > W4C5 ? `연구소 +${L - W4C5}` : L > W4C4 ? `축제 +${L - W4C4}` : L > W4C3 ? `팽이 +${L - W4C3}` : L > W4C2 ? `설국 +${L - W4C2}` : L > W4C1 ? `서고 +${L - W4C1}` : `선율 +${L}`) : S.world === 3 ? (L > W3C1 ? `보석 +${L - W3C1}` : `네온 +${L}`) : S.world === 2 ? (L > W2C3 ? `성계 +${L - W2C3}` : L > W2C2 ? `심해 +${L - W2C2}` : L > W2C1 ? `그림자 +${L - W2C1}` : `거울 +${L}`) : L > MAX17 ? `천공 +${L - MAX17}` : L > MAX16 ? `연금술 +${L - MAX16}` : L > MAX15 ? `폭풍 +${L - MAX15}` : L > MAX14 ? `벚꽃 +${L - MAX14}` : L > MAX13 ? `오락실 +${L - MAX13}` : L > MAX12 ? `불사조 +${L - MAX12}` : L > MAX11 ? `사막 +${L - MAX11}` : L > MAX10 ? `수묵 +${L - MAX10}` : L > MAX9 ? `결정 +${L - MAX9}` : L > MAX8 ? `태엽 +${L - MAX8}` : L > MAX7 ? `근원 +${L - MAX7}` : L > MAX6 ? `천계 +${L - MAX6}` : L > MAX5 ? `영원 +${L - MAX5}` : L > MAX4 ? `무한 +${L - MAX4}` : L > MAX3 ? `태초 +${L - MAX3}` : L > MAX2 ? `단조 +${L - MAX2}` : L > MAX1 ? `각성 +${L - MAX1}` : L > MAX0 ? `초월 +${L - MAX0}` : `+${L}`;
 // 외형으로 보여 줄 단계 (기본 주사위일 때만, 도달한 단계 안에서)
 const F3 = () => ((S.f3 || 0)%5 + 5)%5;   // 아다만트(결정 +10)의 다섯 모습: 0 서리 · 1 심연 · 2 홍염 · 3 뇌광 · 4 창해
 const F4 = () => (S.f4 || 0)%2;   // 오락실 +10의 두 모습: 0 네온 · 1 픽셀
@@ -1232,6 +1253,7 @@ const isRitual = L => S.world !== 2 && S.world !== 3 && S.world !== 4 && (L === 
 const TARGETS = [3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,12, 0, 7,8,8,9,9,10,10,11,11, 0, 8,8,9,9,10,10,11,11,12, 0,0,0,0,0,0,0,0,0,0,0, 9,9,10,10,11,11,12,12,13, 0, 8,9,9,10,10,11,11,12,12, 0, 7,8,8,9,9,10,10,11,11, 0, 7,7,7,7,7,7,7,7,7, 0, 7,7,7,7,7,7,7,7,7, 0, 9,9,10,10,10,11,11,11,12, 0, 10,10,11,11,11,12,12,13,13, 0, 11,11,12,12,12,13,13,14,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14];
 /* =================== 업데이트 로그 (새 것이 위) =================== */
 const UPDATES = [
+  {v: '7.4', t: '👾 환생 세계 12장 「글리치 월드」 · 🌬️ 새 놀이 「바람 가르기」', it: ['초차원(+130) 다음 강화로 12장이 열려요 · 글리치 +1 ~ +10', '강화 기믹 「픽셀 복구」: 그림 속 지직거리는 칸을 눌러 고쳐요 · 망가진 칸은 옆으로 번져요 · 멀쩡한 칸을 누르면 실수(3번이면 끝) · 후반엔 잠깐 깜빡이는 가짜 칸도 나와요', '빨리 다 고치면 보너스 · 실수 없이 빨리 고치면 두 단계!', '주사위 6종: 깨진 픽셀 · 잡음 · 액정 균열 · 오류 창 · 블루스크린 · 재부팅', '배경: 흘러내리는 16진수 · 지직거리는 신호 파형 · 떠다니는 오류 창 · 빠진 타일 바닥 · 가끔 화면이 찢어져요', '굴림 「프레임 드랍」: 주사위가 뚝뚝 끊기며 떠오르고 RGB로 갈라지다 순간이동하듯 꽂혀요', '+140 「재부팅」: 오류 창이 쏟아지고 화면이 찢어지다 → 세상이 픽셀로 무너져 떨어지고 → 까만 화면에 「재부팅 중…」 → 위에서부터 새로 그려지며 주사위가 RGB 빛으로 터져요', '🌬️ 놀이 탭에 「바람 가르기」 추가: 화살표 방향으로 쓸기 · 빨강은 반대 · 금 ×3 · 두 겹 · 도는 화살표 · 25연속 돌풍 타임 · 많이 가를수록 골드와 별가루']},
   {v: '7.3', t: '🧊 환생 세계 11장 「4차원 방」 · 강화 기믹 「그림자 맞추기」', it: ['천풍(+120) 다음 강화로 11장이 열려요 · 4차원 +1 ~ +10', '강화 기믹: 4차원으로 도는 초입방체의 그림자가 점선 모양과 딱 겹칠 때 눌러요 (화면 터치 · 스페이스) · 3~4라운드', '아주 정확 ✨ · 비슷 ◆ 만큼 보너스 · 전부 ✨면 두 단계! · 단계가 오르면 도는 속도가 빨라지고 라운드가 늘어요', '주사위 6종: 초입방체 · 클라인 병 · 뫼비우스 · 초구 · 펜테랙트 · 초차원', '배경: 끝없이 이어지는 정육면체 복도 · 떠다니는 초입방체 · 사각 발판', '굴림 「차원 회전」: 주사위를 감싼 초입방체가 4차원으로 돌며 안팎이 뒤집히다 주사위 속으로 접혀 들어가요', '+130 「초차원」: 초입방체가 방 전체만큼 커져 돌다가 → 정육면체 여덟 개의 십자 그물로 펼쳐지고 → 한 점으로 접히는 정적 → 사각 고리가 4차원 바깥으로 쏟아져요']},
   {v: '7.2', t: '🌬️ 환생 세계 10장 「바람의 언덕」 · 강화 기믹 「바람 가르기」', it: ['천뢰(+110) 다음 강화로 10장이 열려요 · 바람 +1 ~ +10 · 처음으로 밝은 낮 하늘!', '강화 기믹: 화살표가 뜨면 그 방향으로 화면을 쓸어요 · 빨간 화살표는 반대 방향! · 누르기만 해서는 안 돼요 (PC는 끌기나 방향키)', '실수 3번이면 끝 · 많이 가를수록 보너스 · 전부 빠르게 가르면 두 단계! · 단계가 오르면 대각선이 섞이고 빨라지고 빨간 화살표가 늘어요', '주사위 6종: 민들레 씨 · 종이연 · 풍차 · 돌개바람 · 구름바다 · 천풍', '배경: 파란 하늘 · 뭉게구름 · 언덕과 풍차 · 날리는 연 · 바람에 물결치는 풀밭 · 민들레 씨', '굴림 「돌개바람」: 회오리가 풀잎과 민들레 씨를 감아 주사위를 들어 올리다 확 흩어지고, 착지하면 풀이 둥글게 누워요', '+120 「천풍」: 노을 속 거대한 회오리가 주사위를 하늘로 → 구름을 뚫고 구름 바다 위로 → 바람이 멎는 순간 해가 떠올라 빛살이 터지고 바람 고리가 구름 바다를 둥글게 갈라요', '9장 뇌운 신전: 돌기둥이 주사위를 가리지 않게 양옆으로 옮겼어요']},
   {v: '7.1', t: '⚡ 환생 세계 9장 「뇌운 신전」 · 강화 기믹 「번개 기억」', it: ['창조의 기둥(+100) 다음 강화로 9장이 열려요 · 뇌운 +1 ~ +10', '강화 기믹: 번개가 신전의 기둥 수정 여섯 개에 차례로 떨어져요 · 끝나면 같은 순서로 수정을 눌러요 (소리도 힌트!)', '하나라도 틀리면 끝 · 빨리 다 맞히면 두 단계! · 단계가 오르면 순서가 길어지고 빨라지고, 가짜로 깜빡이는 수정도 나와요', '주사위 6종: 뇌운석 · 정전기 · 번개석 · 뇌정 · 폭풍의 눈 · 천뢰', '배경: 흘러가는 먹구름 · 번쩍이는 먼 번개 · 비 · 젖은 돌바닥 · 룬 수정이 박힌 돌기둥 여섯', '굴림 「낙뢰」: 기둥들이 주사위로 전기를 쏘다 하늘에서 큰 번개가 내리꽂혀 바닥으로 번개가 퍼져요', '+110 「천뢰」: 폭풍의 눈이 열리고 → 번개가 기둥 여섯을 하나씩 깨워 전기 고리로 잇고 → 여섯 기둥이 주사위를 달구다 → 하늘을 가르는 거대한 번개 기둥이 주사위를 관통!']},
@@ -1460,6 +1482,8 @@ const GOALS = [
   {id:'tw10',  name:'탑 쌓기 입문',    desc:'주사위 탑 10층',       cur:() => S.twBest, need:10, rw:{gold:1000}},
   {id:'tw30',  name:'바벨탑',          desc:'주사위 탑 30층',       cur:() => S.twBest, need:30, rw:{stardust:20}},
   {id:'tw60',  name:'우주까지',        desc:'주사위 탑 60층',       cur:() => S.twBest, need:60, rw:{stardust:60}},
+  {id:'wc30',  name:'바람잡이',        desc:'바람 가르기 한 판에 30번 가르기', cur:() => S.wcHits || 0, need:30, rw:{gold:2000}},
+  {id:'wc80',  name:'돌풍의 주인',     desc:'바람 가르기 한 판에 80번 가르기', cur:() => S.wcHits || 0, need:80, rw:{stardust:50}},
   {id:'mg1',   name:'합치기 입문',     desc:'합치기 1,000점',        cur:() => S.mgBest, need:1000, rw:{gold:1000}},
   {id:'mg2',   name:'보석 세공사',     desc:'합치기 5,000점',        cur:() => S.mgBest, need:5000, rw:{stardust:25}},
   {id:'pz5',   name:'굴리기 고수',     desc:'퍼즐 5단계 클리어',     cur:() => S.pzLv - 1, need:5, rw:{gold:2000}},
@@ -1888,7 +1912,7 @@ const mat = L => (S.world === 4 ? W4MATS : S.world === 3 ? W3MATS : S.world === 
 const dieNoun = L => S.world === 4 && L > W4C3 && L <= W4C4 ? '' : ' 주사위';
 const dieName = L => `${lvText(L)} ${mat(L).name}${dieNoun(L)}`;
 
-const fresh = () => ({gold:100, lv:0, best:0, rolls:0, broke:0, last:0, pity:0, charms:0, rerolls:1, shards:0, rollLv:0, autoLv:0, luckLv:0, pzLv:1, pzStars:{}, mgBest:0, rngInv:{}, rngRolls:0, rngBest:null, rngSkip:false, gears:[], gear:null, crafted:[], trial:null, trialClear:[], trialBest:{}, skill:false, pfStreak:0, pfBest:0, pfTotal:0, hmPerfect:0, mExp:[0,0,0,0,0,0,0], mLv:[0,0,0,0,0,0,0], m1Buff:0, m4Buff:0, smExp:0, smLv:0, jpBest:0, jpSpins:0, jpJack:0, jpMega:0, jpBet:0, jpFever:0, stT:0, stBg:0, twBest:0, twGames:0, skinStar:{}, gPity:0, gPulls:0, bd:{pos:0, laps:0, lands:{}, energy:10, eT:0, island:0}, opt:[null,null,null], grade:0, locks:[false,false,false], speedLv:0, vault:[null], bossClear:0, stardust:0, starRoll:0, startLv:0, starJudge:0, ach:[], st:{great:0, luck:0, dbl:0, jack:0, sells:0, drops:0, bet:0, cube:0, keys:0, poker:0, full:0, lstr:0, yacht:0}, autoOwned:false, auto:false, muted:false, log:[], won:false, skins:['base'], skin:'base'});
+const fresh = () => ({gold:100, lv:0, best:0, rolls:0, broke:0, last:0, pity:0, charms:0, rerolls:1, shards:0, rollLv:0, autoLv:0, luckLv:0, pzLv:1, pzStars:{}, mgBest:0, rngInv:{}, rngRolls:0, rngBest:null, rngSkip:false, gears:[], gear:null, crafted:[], trial:null, trialClear:[], trialBest:{}, skill:false, pfStreak:0, pfBest:0, pfTotal:0, hmPerfect:0, mExp:[0,0,0,0,0,0,0], mLv:[0,0,0,0,0,0,0], m1Buff:0, m4Buff:0, smExp:0, smLv:0, jpBest:0, jpSpins:0, jpJack:0, jpMega:0, jpBet:0, jpFever:0, stT:0, stBg:0, twBest:0, twGames:0, wcBest:0, wcHits:0, wcGames:0, skinStar:{}, gPity:0, gPulls:0, bd:{pos:0, laps:0, lands:{}, energy:10, eT:0, island:0}, opt:[null,null,null], grade:0, locks:[false,false,false], speedLv:0, vault:[null], bossClear:0, stardust:0, starRoll:0, startLv:0, starJudge:0, ach:[], st:{great:0, luck:0, dbl:0, jack:0, sells:0, drops:0, bet:0, cube:0, keys:0, poker:0, full:0, lstr:0, yacht:0}, autoOwned:false, auto:false, muted:false, log:[], won:false, skins:['base'], skin:'base'});
 let S = fresh();
 let HAD_LOCAL = false;   // 이 브라우저에 저장이 있었는지 (없으면 클라우드 백업을 무조건 먼저 불러옴)
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch(e){}   // 브라우저가 저장을 함부로 지우지 않게 요청
@@ -4517,7 +4541,9 @@ function roll(){
   anim.rz0 = anim.rz1 + sg()*T*(1+Math.floor(Math.random()*2));
   if (relicOn(9)) anim.dur = Math.round(anim.dur*.7);
   const vl = VL();
-  if (S.world === 4 && vl >= W4C11 && S.awRoll !== false && !reduced) Object.assign(anim, {w4h: true, dur: 12000, x0: die.x, x1: 450, ph: 0, rx0: tx + sg()*T*3, ry0: ty + sg()*T*3, rz1: 0});
+  if (S.world === 4 && vl >= W4C12 && S.awRoll !== false && !reduced) Object.assign(anim, {w4v: true, dur: 12000, x0: die.x, x1: 450, ph: 0, rx0: tx + sg()*T*3, ry0: ty + sg()*T*3, rz1: 0});
+  else if (S.world === 4 && vl > W4C11 && S.awRoll !== false && !reduced) Object.assign(anim, {w4rC: true, dur: 3800, x0: die.x, x1: 450, ph: 0, rx0: tx + sg()*T*3, ry0: ty + sg()*T*3, rz1: 0});
+  else if (S.world === 4 && vl === W4C11 && S.awRoll !== false && !reduced) Object.assign(anim, {w4h: true, dur: 12000, x0: die.x, x1: 450, ph: 0, rx0: tx + sg()*T*3, ry0: ty + sg()*T*3, rz1: 0});
   else if (S.world === 4 && vl > W4C10 && S.awRoll !== false && !reduced) Object.assign(anim, {w4rB: true, dur: 3800, x0: die.x, x1: 450, ph: 0, rx0: tx + sg()*T*3, ry0: ty + sg()*T*3, rz1: 0});
   else if (S.world === 4 && vl === W4C10 && S.awRoll !== false && !reduced) Object.assign(anim, {w4w: true, dur: 12000, x0: die.x, x1: 450, ph: 0, rx0: tx + sg()*T*3, ry0: ty + sg()*T*3, rz1: 0});
   else if (S.world === 4 && vl > W4C9 && S.awRoll !== false && !reduced) Object.assign(anim, {w4rA: true, dur: 3800, x0: die.x, x1: 450, ph: 0, rx0: tx + sg()*T*3, ry0: ty + sg()*T*3, rz1: 0});
@@ -5288,7 +5314,7 @@ function renderD8(g, o){
   const VP = D8G.V.map(v => W8(v));
   const faces = D8G.F.map(f => ({f, n: T(f.n), z: T(f.c)[2], pts: f.vi.map(i => VP[i])})).filter(x => x.n[2] > 0).sort((a, b) => a.z - b.z);
   const poly = pts => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); };
-  const BASE = {mbox: [[176, 112, 64], [74, 40, 18]], harp: [[252, 246, 230], [210, 190, 150]], violin: [[232, 146, 64], [118, 50, 14]], piano: [[58, 58, 68], [6, 6, 8]], organ: [[232, 238, 246], [104, 112, 130]], jazz: [[96, 44, 140], [22, 8, 40]], orch: [[184, 26, 54], [66, 4, 16]], sym: [[52, 38, 18], [8, 6, 3]], parch: [[250, 238, 206], [200, 172, 122]], leather: [[140, 70, 40], [50, 20, 10]], quill: [[36, 50, 90], [8, 10, 24]], candle: [[84, 54, 30], [20, 12, 6]], gilt: [[44, 96, 68], [10, 32, 22]], grim: [[60, 36, 124], [12, 6, 36]], seal: [[70, 14, 26], [14, 2, 6]], tome: [[34, 28, 70], [6, 4, 16]], snow: [[252, 254, 255], [190, 210, 236]], cracker: [[226, 40, 44], [120, 8, 14]], lens: [[220, 236, 252], [120, 150, 190]], brass: [[226, 176, 80], [120, 76, 22]], spring: [[70, 46, 24], [14, 8, 4]], pendulum: [[40, 56, 80], [6, 10, 18]], astro: [[24, 36, 80], [4, 6, 18]], sand: [[90, 64, 36], [20, 12, 6]], aeon: [[30, 26, 20], [4, 4, 6]], dust: [[40, 30, 66], [6, 4, 14]], emis: [[70, 16, 46], [12, 2, 10]], refl: [[18, 36, 84], [2, 6, 18]], plan: [[8, 50, 56], [2, 8, 10]], snr: [[60, 26, 14], [10, 4, 2]], pillar: [[22, 52, 62], [3, 8, 12]], cloud: [[40, 48, 70], [6, 8, 14]], static: [[44, 24, 70], [6, 2, 14]], bolt: [[50, 44, 24], [8, 6, 2]], thunder: [[16, 40, 80], [2, 6, 16]], eye: [[30, 36, 60], [4, 6, 12]], tenrai: [[30, 30, 40], [4, 4, 8]], seed: [[180, 222, 250], [90, 150, 210]], kite: [[255, 160, 120], [190, 80, 56]], mill: [[180, 225, 150], [90, 150, 80]], gust: [[50, 100, 150], [12, 30, 60]], cloudsea: [[250, 204, 156], [200, 126, 84]], tenpu: [[40, 56, 96], [8, 12, 28]], hyper: [[16, 30, 56], [2, 4, 12]], klein: [[12, 50, 40], [2, 8, 6]], mobius: [[56, 40, 18], [8, 6, 2]], hsphere: [[36, 24, 70], [6, 4, 14]], penteract: [[50, 46, 24], [6, 6, 2]], hyperdim: [[20, 24, 40], [2, 2, 6]], fiber: [[24, 40, 70], [4, 8, 18]], holo: [[14, 70, 90], [2, 14, 22]], laser: [[50, 14, 18], [8, 2, 4]], plasma: [[60, 30, 110], [10, 4, 26]], photon: [[40, 40, 50], [6, 6, 10]], lantern: [[255, 150, 60], [170, 60, 16]], sparkler: [[48, 56, 80], [10, 12, 22]], chrys: [[40, 28, 12], [6, 4, 2]], peony: [[120, 14, 30], [30, 2, 8]], skyfire: [[34, 26, 12], [4, 3, 2]], icicle: [[176, 226, 255], [50, 110, 170]], knit: [[210, 44, 56], [110, 14, 24]], aurora: [[22, 64, 78], [4, 12, 24]], frost: [[226, 238, 255], [130, 156, 206]], globe: [[52, 90, 150], [10, 20, 46]]};
+  const BASE = {mbox: [[176, 112, 64], [74, 40, 18]], harp: [[252, 246, 230], [210, 190, 150]], violin: [[232, 146, 64], [118, 50, 14]], piano: [[58, 58, 68], [6, 6, 8]], organ: [[232, 238, 246], [104, 112, 130]], jazz: [[96, 44, 140], [22, 8, 40]], orch: [[184, 26, 54], [66, 4, 16]], sym: [[52, 38, 18], [8, 6, 3]], parch: [[250, 238, 206], [200, 172, 122]], leather: [[140, 70, 40], [50, 20, 10]], quill: [[36, 50, 90], [8, 10, 24]], candle: [[84, 54, 30], [20, 12, 6]], gilt: [[44, 96, 68], [10, 32, 22]], grim: [[60, 36, 124], [12, 6, 36]], seal: [[70, 14, 26], [14, 2, 6]], tome: [[34, 28, 70], [6, 4, 16]], snow: [[252, 254, 255], [190, 210, 236]], cracker: [[226, 40, 44], [120, 8, 14]], lens: [[220, 236, 252], [120, 150, 190]], brass: [[226, 176, 80], [120, 76, 22]], spring: [[70, 46, 24], [14, 8, 4]], pendulum: [[40, 56, 80], [6, 10, 18]], astro: [[24, 36, 80], [4, 6, 18]], sand: [[90, 64, 36], [20, 12, 6]], aeon: [[30, 26, 20], [4, 4, 6]], dust: [[40, 30, 66], [6, 4, 14]], emis: [[70, 16, 46], [12, 2, 10]], refl: [[18, 36, 84], [2, 6, 18]], plan: [[8, 50, 56], [2, 8, 10]], snr: [[60, 26, 14], [10, 4, 2]], pillar: [[22, 52, 62], [3, 8, 12]], cloud: [[40, 48, 70], [6, 8, 14]], static: [[44, 24, 70], [6, 2, 14]], bolt: [[50, 44, 24], [8, 6, 2]], thunder: [[16, 40, 80], [2, 6, 16]], eye: [[30, 36, 60], [4, 6, 12]], tenrai: [[30, 30, 40], [4, 4, 8]], seed: [[180, 222, 250], [90, 150, 210]], kite: [[255, 160, 120], [190, 80, 56]], mill: [[180, 225, 150], [90, 150, 80]], gust: [[50, 100, 150], [12, 30, 60]], cloudsea: [[250, 204, 156], [200, 126, 84]], tenpu: [[40, 56, 96], [8, 12, 28]], hyper: [[16, 30, 56], [2, 4, 12]], klein: [[12, 50, 40], [2, 8, 6]], mobius: [[56, 40, 18], [8, 6, 2]], hsphere: [[36, 24, 70], [6, 4, 14]], penteract: [[50, 46, 24], [6, 6, 2]], hyperdim: [[20, 24, 40], [2, 2, 6]], deadpix: [[20, 24, 30], [2, 2, 4]], noise: [[70, 74, 84], [14, 16, 20]], crack: [[20, 40, 60], [2, 6, 10]], errwin: [[60, 20, 24], [10, 2, 4]], bsod: [[40, 84, 220], [12, 30, 110]], reboot: [[20, 40, 32], [2, 6, 4]], fiber: [[24, 40, 70], [4, 8, 18]], holo: [[14, 70, 90], [2, 14, 22]], laser: [[50, 14, 18], [8, 2, 4]], plasma: [[60, 30, 110], [10, 4, 26]], photon: [[40, 40, 50], [6, 6, 10]], lantern: [[255, 150, 60], [170, 60, 16]], sparkler: [[48, 56, 80], [10, 12, 22]], chrys: [[40, 28, 12], [6, 4, 2]], peony: [[120, 14, 30], [30, 2, 8]], skyfire: [[34, 26, 12], [4, 3, 2]], icicle: [[176, 226, 255], [50, 110, 170]], knit: [[210, 44, 56], [110, 14, 24]], aurora: [[22, 64, 78], [4, 12, 24]], frost: [[226, 238, 255], [130, 156, 206]], globe: [[52, 90, 150], [10, 20, 46]]};
   faces.forEach(F => { const f = F.f, lit = .45 + .68*Math.max(0, F.n[0]*LIGHT[0] + F.n[1]*LIGHT[1] + F.n[2]*LIGHT[2]), pts = F.pts, bs = BASE[st];
     const c1 = bs ? bs[0] : fc, c2 = bs ? bs[1] : fc.map(x => x*.7);
     const gr = g.createLinearGradient(pts[0][0], pts[0][1], (pts[1][0] + pts[2][0])/2, (pts[1][1] + pts[2][1])/2); gr.addColorStop(0, rgb(c1, lit*1.05)); gr.addColorStop(1, rgb(c2, lit*.95)); poly(pts); g.fillStyle = gr; g.fill();
@@ -5442,8 +5468,16 @@ function renderD8(g, o){
       if (st === 'hsphere'){ for (let k = 0; k < 8; k++){ g.save(); g.translate(0, 6); g.rotate(k*Math.PI/8 + time*.0005); g.scale(1, .35 + .25*Math.sin(time*.001 + k)); g.strokeStyle = `rgba(${k%2 ? h1 : h2},.75)`; g.lineWidth = 1.3; g.beginPath(); g.arc(0, 0, 54, 0, Math.PI*2); g.stroke(); g.restore(); } }
       if (st === 'penteract'){ const V5 = Array.from({length: 32}, (_, i) => [0, 1, 2, 3, 4].map(b => i >> b & 1 ? 1 : -1)), a = time*.0007, P = V5.map(v => { const w4 = v[3]*Math.cos(a) + v[4]*Math.sin(a), x = v[0]*Math.cos(a*.7) - v[4]*Math.sin(a*.7)*.6; return w4hP([x, v[1], v[2], w4], a*.8, a*.5, 0, .4, .5, 20, 0, 6); }); for (let i = 0; i < 32; i++) for (let b = 0; b < 5; b++){ const j = i ^ (1 << b); if (j > i) ln(P[i], P[j], b > 2 ? h2 : h1, .7); } }
       g.restore(); }
+    if (st === 'deadpix' || st === 'noise' || st === 'crack' || st === 'errwin' || st === 'bsod' || st === 'reboot'){ g.save(); const tk = Math.floor(time/80);
+      if (st === 'deadpix'){ for (let k = 0; k < 9; k++){ const r3 = rng(k*17 + f.val*5), on = (tk + k*3)%11 > 1; g.fillStyle = on ? ['#5affa8', '#ff4ac8', '#ffffff'][k%3] : '#000'; g.fillRect(Math.round((-70 + r3()*140)/6)*6, Math.round((-70 + r3()*130)/6)*6, 6, 6); } g.fillStyle = 'rgba(90,255,168,.5)'; g.fillRect(-90, -20 + ((tk*7)%80) - 40, 180, 1.5); g.fillRect(Math.round((rng(f.val + 3)()*120 - 60)/6)*6, -90, 2, 180); }
+      if (st === 'noise'){ for (let k = 0; k < 70; k++){ const v = Math.floor(Math.random()*200); g.fillStyle = `rgba(${v},${v},${v + 20},.5)`; g.fillRect(-90 + Math.random()*180, -80 + Math.random()*170, 4, 3); } g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(-90, -80 + ((time*.12)%170), 180, 10); }
+      if (st === 'crack'){ g.globalCompositeOperation = 'lighter'; const ox = -20, oy = -10, r3 = rng(f.val*13 + 2); for (let k = 0; k < 9; k++){ let x = ox, y = oy; const a0 = k/9*Math.PI*2 + r3(); g.strokeStyle = `rgba(122,220,255,${.5 + .3*Math.sin(time*.004 + k)})`; g.lineWidth = 1.3; g.beginPath(); g.moveTo(x, y); for (let j = 0; j < 5; j++){ const a = a0 + (r3() - .5)*.6; x += Math.cos(a)*18; y += Math.sin(a)*18; g.lineTo(x, y); } g.stroke(); } [16, 30].forEach(R => { g.beginPath(); for (let k = 0; k <= 9; k++){ const a = k/9*Math.PI*2; g.lineTo(ox + Math.cos(a)*R*(1 + .2*Math.sin(k*3)), oy + Math.sin(a)*R); } g.strokeStyle = 'rgba(200,240,255,.5)'; g.stroke(); }); const cg = g.createRadialGradient(ox, oy, 0, ox, oy, 26); cg.addColorStop(0, 'rgba(255,255,255,.8)'); cg.addColorStop(1, 'rgba(120,220,255,0)'); g.fillStyle = cg; g.fillRect(ox - 26, oy - 26, 52, 52); }
+      if (st === 'errwin'){ const bob = Math.sin(time*.003)*3; g.fillStyle = '#d8dce4'; g.fillRect(-56, -40 + bob, 112, 70); g.fillStyle = '#c03a40'; g.fillRect(-56, -40 + bob, 112, 14); g.fillStyle = '#ffcc33'; g.beginPath(); g.moveTo(-36, -14 + bob); g.lineTo(-26, 4 + bob); g.lineTo(-46, 4 + bob); g.closePath(); g.fill(); g.fillStyle = '#333'; g.fillRect(-16, -12 + bob, 52, 4); g.fillRect(-16, -4 + bob, 40, 4); g.strokeStyle = '#8a90a0'; g.strokeRect(6, 12 + bob, 34, 12); if (tk%14 < 2){ g.fillStyle = 'rgba(255,60,90,.35)'; g.fillRect(-90, -10 + bob, 180, 8); } }
+      if (st === 'bsod'){ g.fillStyle = 'rgba(255,255,255,.9)'; g.font = '700 34px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(':(', -54, -46); g.fillStyle = 'rgba(255,255,255,.55)'; for (let k = 0; k < 4; k++) g.fillRect(-54, -20 + k*9, 70 + ((k*37 + f.val*11)%40), 4); const p = ((time*.0003 + f.val*.1)%1); g.fillStyle = 'rgba(255,255,255,.8)'; g.fillText(`${Math.floor(p*100)}%`, -54, 30); }
+      if (st === 'reboot'){ g.globalCompositeOperation = 'lighter'; const o = 3 + 3*Math.sin(time*.006); [['255,60,60', -o], ['60,255,120', 0], ['80,120,255', o]].forEach(([c, dx]) => { g.strokeStyle = `rgba(${c},.85)`; g.lineWidth = 4; g.beginPath(); g.arc(dx, -6, 26, -Math.PI*.35, Math.PI*1.35); g.stroke(); g.beginPath(); g.moveTo(dx, -40); g.lineTo(dx, -8); g.stroke(); }); const p = ((time*.0004 + f.val*.13)%1); g.globalCompositeOperation = 'source-over'; g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 1.5; g.strokeRect(-40, 34, 80, 8); g.fillStyle = '#ffffff'; g.fillRect(-38, 36, 76*p, 4); }
+      g.restore(); }
     // 숫자: 새겨 넣은 세리프 숫자
-    const num = String(f.val), glow = !jud && (st === 'jazz' || st === 'orch' || st === 'sym' || st === 'candle' || st === 'grim' || st === 'tome' || st === 'quill' || st === 'aurora' || st === 'globe' || st === 'icicle' || st === 'frost' || st === 'cracker' || st === 'lantern' || st === 'sparkler' || st === 'chrys' || st === 'peony' || st === 'skyfire' || st === 'fiber' || st === 'holo' || st === 'laser' || st === 'plasma' || st === 'photon' || st === 'spring' || st === 'pendulum' || st === 'astro' || st === 'sand' || st === 'aeon' || st === 'dust' || st === 'emis' || st === 'refl' || st === 'plan' || st === 'snr' || st === 'pillar' || st === 'cloud' || st === 'static' || st === 'bolt' || st === 'thunder' || st === 'eye' || st === 'tenrai' || st === 'gust' || st === 'tenpu' || st === 'hyper' || st === 'klein' || st === 'mobius' || st === 'hsphere' || st === 'penteract' || st === 'hyperdim');
+    const num = String(f.val), glow = !jud && (st === 'jazz' || st === 'orch' || st === 'sym' || st === 'candle' || st === 'grim' || st === 'tome' || st === 'quill' || st === 'aurora' || st === 'globe' || st === 'icicle' || st === 'frost' || st === 'cracker' || st === 'lantern' || st === 'sparkler' || st === 'chrys' || st === 'peony' || st === 'skyfire' || st === 'fiber' || st === 'holo' || st === 'laser' || st === 'plasma' || st === 'photon' || st === 'spring' || st === 'pendulum' || st === 'astro' || st === 'sand' || st === 'aeon' || st === 'dust' || st === 'emis' || st === 'refl' || st === 'plan' || st === 'snr' || st === 'pillar' || st === 'cloud' || st === 'static' || st === 'bolt' || st === 'thunder' || st === 'eye' || st === 'tenrai' || st === 'gust' || st === 'tenpu' || st === 'hyper' || st === 'klein' || st === 'mobius' || st === 'hsphere' || st === 'penteract' || st === 'hyperdim' || st === 'deadpix' || st === 'noise' || st === 'crack' || st === 'errwin' || st === 'bsod' || st === 'reboot');
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `600 ${nf}px Georgia, "Times New Roman", serif`;
     if (!jud){ g.fillStyle = st === 'harp' || st === 'organ' || st === 'parch' || st === 'snow' || st === 'frost' || st === 'lens' || st === 'brass' || st === 'seed' || st === 'kite' || st === 'mill' || st === 'cloudsea' ? 'rgba(255,255,255,.7)' : 'rgba(0,0,0,.5)'; g.fillText(num, 1.5, ny + 2); }
     if (glow){ g.shadowColor = K.glow; g.shadowBlur = st === 'sym' ? 18 : 10; }
@@ -5453,8 +5487,8 @@ function renderD8(g, o){
     // 모서리
     poly(pts); g.lineJoin = 'round'; g.strokeStyle = rgb(ec, 1, .95); g.lineWidth = (st === 'mbox' || st === 'orch' || st === 'sym' || st === 'leather' || st === 'gilt' || st === 'tome' ? 2.4 : 1.6)*(o.scale || 1); g.stroke(); });
   // 금빛 테두리 빛
-  if (!jud && (st === 'jazz' || st === 'orch' || st === 'sym' || st === 'harp' || st === 'grim' || st === 'tome' || st === 'gilt' || st === 'aurora' || st === 'frost' || st === 'globe' || st === 'icicle' || st === 'chrys' || st === 'peony' || st === 'skyfire' || st === 'sparkler' || st === 'holo' || st === 'laser' || st === 'plasma' || st === 'photon' || st === 'fiber' || st === 'spring' || st === 'pendulum' || st === 'astro' || st === 'sand' || st === 'aeon' || st === 'dust' || st === 'emis' || st === 'refl' || st === 'plan' || st === 'snr' || st === 'pillar' || st === 'cloud' || st === 'static' || st === 'bolt' || st === 'thunder' || st === 'eye' || st === 'tenrai' || st === 'gust' || st === 'tenpu' || st === 'hyper' || st === 'klein' || st === 'mobius' || st === 'hsphere' || st === 'penteract' || st === 'hyperdim')){ g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; const fe = new Set(); faces.forEach(F => F.f.vi.forEach((a, i) => { const b = F.f.vi[(i + 1)%3]; fe.add(Math.min(a, b) + ',' + Math.max(a, b)); }));
-    [[6, st === 'sym' || st === 'tome' || st === 'globe' || st === 'skyfire' || st === 'photon' || st === 'aeon' || st === 'pillar' || st === 'tenrai' || st === 'tenpu' || st === 'hyperdim' ? .3 : .16], [2, st === 'sym' || st === 'tome' || st === 'globe' || st === 'skyfire' || st === 'photon' || st === 'aeon' || st === 'pillar' || st === 'tenrai' || st === 'tenpu' || st === 'hyperdim' ? .9 : .55]].forEach(([lw, al]) => { g.strokeStyle = rgb(ec, 1.15, al*(.75 + .25*Math.sin(time*.005))); g.lineWidth = lw*(o.scale || 1); g.beginPath(); fe.forEach(k2 => { const [a, b] = k2.split(',').map(Number); g.moveTo(VP[a][0], VP[a][1]); g.lineTo(VP[b][0], VP[b][1]); }); g.stroke(); }); g.restore(); }
+  if (!jud && (st === 'jazz' || st === 'orch' || st === 'sym' || st === 'harp' || st === 'grim' || st === 'tome' || st === 'gilt' || st === 'aurora' || st === 'frost' || st === 'globe' || st === 'icicle' || st === 'chrys' || st === 'peony' || st === 'skyfire' || st === 'sparkler' || st === 'holo' || st === 'laser' || st === 'plasma' || st === 'photon' || st === 'fiber' || st === 'spring' || st === 'pendulum' || st === 'astro' || st === 'sand' || st === 'aeon' || st === 'dust' || st === 'emis' || st === 'refl' || st === 'plan' || st === 'snr' || st === 'pillar' || st === 'cloud' || st === 'static' || st === 'bolt' || st === 'thunder' || st === 'eye' || st === 'tenrai' || st === 'gust' || st === 'tenpu' || st === 'hyper' || st === 'klein' || st === 'mobius' || st === 'hsphere' || st === 'penteract' || st === 'hyperdim' || st === 'deadpix' || st === 'noise' || st === 'crack' || st === 'errwin' || st === 'bsod' || st === 'reboot')){ g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; const fe = new Set(); faces.forEach(F => F.f.vi.forEach((a, i) => { const b = F.f.vi[(i + 1)%3]; fe.add(Math.min(a, b) + ',' + Math.max(a, b)); }));
+    [[6, st === 'sym' || st === 'tome' || st === 'globe' || st === 'skyfire' || st === 'photon' || st === 'aeon' || st === 'pillar' || st === 'tenrai' || st === 'tenpu' || st === 'hyperdim' || st === 'reboot' ? .3 : .16], [2, st === 'sym' || st === 'tome' || st === 'globe' || st === 'skyfire' || st === 'photon' || st === 'aeon' || st === 'pillar' || st === 'tenrai' || st === 'tenpu' || st === 'hyperdim' || st === 'reboot' ? .9 : .55]].forEach(([lw, al]) => { g.strokeStyle = rgb(ec, 1.15, al*(.75 + .25*Math.sin(time*.005))); g.lineWidth = lw*(o.scale || 1); g.beginPath(); fe.forEach(k2 => { const [a, b] = k2.split(',').map(Number); g.moveTo(VP[a][0], VP[a][1]); g.lineTo(VP[b][0], VP[b][1]); }); g.stroke(); }); g.restore(); }
   if (o.glint != null && o.glint > 0 && o.glint < 1){ g.save(); g.globalCompositeOperation = 'lighter'; const x = ox - A*1.4 + o.glint*A*2.8, gr = g.createLinearGradient(x - 20, 0, x + 20, 0); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.5, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); poly(hull(VP)); g.clip(); g.fillStyle = gr; g.fillRect(x - 20, oy - A*2, 40, A*4); g.restore(); }
   g.restore();
 }
@@ -5504,8 +5538,8 @@ function w4Sky(){
   cx.restore();
 }
 function w4Px(x, y, n, sp = 5, cols){ const C = cols || ['#ffe6a0', '#fff6e0', '#ffc860']; for (let i = 0; i < n; i++){ const an = Math.random()*Math.PI*2, v = sp*(.3 + Math.random()); W4S.p.push({x, y, vx: Math.cos(an)*v, vy: Math.sin(an)*v*.7 - 1.5, g: .07, life: 0, max: 50 + Math.random()*40, s: .8 + Math.random()*.6, rot: (Math.random() - .5)*.8, vr: (Math.random() - .5)*.1, col: C[Math.floor(Math.random()*C.length)], two: Math.random() < .3}); } if (W4S.p.length > 700) W4S.p.splice(0, W4S.p.length - 700); }
-function w4BackFx(){ const L = VL(); L > W4C10 ? w4SkyB() : L > W4C9 ? w4SkyA() : L > W4C8 ? w4Sky9() : L > W4C7 ? w4Sky8() : L > W4C6 ? w4Sky7() : L > W4C5 ? w4Sky6() : L > W4C4 ? w4Sky5() : L > W4C3 ? w4Sky4() : L > W4C2 ? w4Sky3() : L > W4C1 ? w4Sky2() : w4Sky(); w4FrostDraw(); w4WindDraw(); w4StaffRing(false); w4DrawGhosts(); }
-function drawW4Front(){ w4StaffRing(true); w4SpecBook(); w4LetterRing(); drawW4Fx(); W4X.foot *= .95; W4X.sway *= .96; W4X.cfl *= .96; if (W4F.on) w4fFront(); if (W4G.on) w4gFront(); if (W4Q.on) w4qFront(); if (W4R.on) w4rFront(); drawW4Trail(); w4lFront(); drawLz(); w7Front(); drawGq(); w4nFront(); drawSj(); w4zFront(); drawMz(); w4wFront(); drawWg(); w4hFront(); drawHx(); drawW4Pages(); drawW4Snow(); w4SnowFront(); if (S.world === 4 && VL() > W4C4) w4kDraw(false, 'front'); if (!W4S.p.length) return; cx.save(); cx.globalCompositeOperation = 'lighter';
+function w4BackFx(){ const L = VL(); L > W4C11 ? w4SkyC() : L > W4C10 ? w4SkyB() : L > W4C9 ? w4SkyA() : L > W4C8 ? w4Sky9() : L > W4C7 ? w4Sky8() : L > W4C6 ? w4Sky7() : L > W4C5 ? w4Sky6() : L > W4C4 ? w4Sky5() : L > W4C3 ? w4Sky4() : L > W4C2 ? w4Sky3() : L > W4C1 ? w4Sky2() : w4Sky(); w4FrostDraw(); w4WindDraw(); w4StaffRing(false); w4DrawGhosts(); }
+function drawW4Front(){ w4StaffRing(true); w4SpecBook(); w4LetterRing(); drawW4Fx(); W4X.foot *= .95; W4X.sway *= .96; W4X.cfl *= .96; if (W4F.on) w4fFront(); if (W4G.on) w4gFront(); if (W4Q.on) w4qFront(); if (W4R.on) w4rFront(); drawW4Trail(); w4lFront(); drawLz(); w7Front(); drawGq(); w4nFront(); drawSj(); w4zFront(); drawMz(); w4wFront(); drawWg(); w4hFront(); drawHx(); w4vFront(); drawFxp(); drawW4Pages(); drawW4Snow(); w4SnowFront(); if (S.world === 4 && VL() > W4C4) w4kDraw(false, 'front'); if (!W4S.p.length) return; cx.save(); cx.globalCompositeOperation = 'lighter';
   W4S.p.forEach(p => { p.life++; p.x += p.vx; p.y += p.vy; p.vy += p.g; p.vx *= .985; p.rot += p.vr; const al = Math.min(1, (p.max - p.life)/18, p.life/4); noteG(cx, p.x, p.y, p.s, p.rot, p.col, al, p.two); }); cx.restore(); W4S.p = W4S.p.filter(p => p.life < p.max); }
 // 굴림 「선율 도약」: 오선을 따라 네 번 튀어 오르며 한 음씩 → 높이 뛰어올라 무대에 내려앉으며 화음과 음표 폭발
 function stepW4Roll(a){
@@ -7343,7 +7377,7 @@ async function hxEnd(){ if (!HX) return;
     w4hTone(1047, 0, .026); w4hTone(1319, .08, .022); w4hTone(1568, .16, .02); if (g2 > 1) w4hTone(2093, .26, .016);
     if (newMat) float(`${mat(S.lv).name} 주사위!`, X, Y - 150, '#f0f8ff', 34);
     log(`${rl} ${tag} · 성공${g2 > 1 ? ' (두 단계)' : ''} · ${dieName(S.lv)}`, 'y');
-    if (S.lv >= W4C11 && !S.w4c11){ S.w4c11 = true; log('초차원 주사위 완성!!! 4차원을 손에 넣었어요 · 환생 세계 12장은 곧 열려요', 'y'); setTimeout(() => { float('초차원 주사위 완성!!!', 450, 90, '#f0f8ff', 56); raysUntil = perf + 6000; raysCol = '#f0f8ff'; SFX.fanfare(); }, 500); }
+    if (S.lv >= W4C11 && !S.w4c11){ S.w4c11 = true; log('초차원 주사위 완성!!! 4차원을 손에 넣었어요 · 다음 강화로 12장 「글리치 월드」가 열려요', 'y'); setTimeout(() => { float('초차원 주사위 완성!!!', 450, 90, '#f0f8ff', 56); raysUntil = perf + 6000; raysCol = '#f0f8ff'; SFX.fanfare(); }, 500); }
   } else { S.pity = Math.min(3, S.pity + 1); let d = 1; const protect = $('useCharm').checked && S.charms > 0;
     if (protect){ S.charms--; d = 0; ring(X, Y, 'rgba(120,200,255,', 8, 45); flash = {c: '140,200,255', a: .45}; float('부적이 막았다!', X, Y - 90, '#9fd8ff', 40); SFX.save(); }
     else if (Math.random()*100 < smDown()){ d = 0; float('숙련으로 버텼다!', X, Y - 90, '#ffb13b', 34); }
@@ -7352,6 +7386,169 @@ async function hxEnd(){ if (!HX) return;
     log(`${rl} ${tag} · 실패${lost ? ` · ${lvText(L)} → ${lvText(S.lv)}` : ''}`, 'b'); }
   settle(); save(); render(); }
 cv.addEventListener('pointerdown', e => { if (mode !== 'hx') return; e.preventDefault(); hxTap(); });
+/* =================== 환생 세계 12장 「글리치 월드」 +131~+140 · 강화 기믹: 픽셀 복구 =================== */
+const W4V = {glitch: 0, tear: 0, rgb: 0, pulse: -1, wins: [], snap: null, cc: null, dis: 0, disT: 0, blocks: null, boot: 0, reveal: -1, flare: 0, core: 0, pix: [], fresh: 0};
+const w4vCol = () => { const st = W4STY[(mat(VL()) || {}).name]; return st === 'noise' ? ['220,224,235', '130,150,180'] : st === 'crack' ? ['120,220,255', '255,255,255'] : st === 'errwin' ? ['255,80,80', '255,220,90'] : st === 'bsod' ? ['80,130,255', '255,255,255'] : st === 'reboot' ? ['120,255,180', '255,80,200'] : ['80,255,170', '255,80,200']; };
+const W4VMSG = [['오류', '주사위.exe가 응답하지 않아요'], ['경고', '현실을 불러오지 못했어요'], ['오류', '0x0000DICE 예외 발생'], ['알림', '차원 드라이버가 충돌했어요'], ['오류', '메모리를 읽을 수 없어요'], ['경고', '이 세계는 손상되었어요']];
+// 오류 창 하나
+function w4vWin(x, y, w, h, msg, al, col){ cx.save(); cx.globalAlpha = al; cx.fillStyle = 'rgba(0,0,0,.35)'; cx.fillRect(x + 5, y + 5, w, h); cx.fillStyle = '#d8dce4'; cx.fillRect(x, y, w, h); cx.fillStyle = `rgb(${col})`; cx.fillRect(x, y, w, 20); cx.fillStyle = '#ffffff'; cx.font = '12px system-ui, sans-serif'; cx.textAlign = 'left'; cx.textBaseline = 'middle'; cx.fillText(msg[0], x + 7, y + 10);
+  cx.fillStyle = '#c84040'; cx.fillRect(x + w - 18, y + 3, 14, 14); cx.fillStyle = '#fff'; cx.fillText('×', x + w - 15, y + 10);
+  cx.fillStyle = '#ffcc33'; cx.beginPath(); cx.moveTo(x + 22, y + 32); cx.lineTo(x + 34, y + 54); cx.lineTo(x + 10, y + 54); cx.closePath(); cx.fill(); cx.fillStyle = '#222'; cx.fillText('!', x + 20, y + 46);
+  cx.fillStyle = '#222'; cx.fillText(msg[1], x + 42, y + 44); cx.strokeStyle = '#8a90a0'; cx.strokeRect(x + w - 56, y + h - 22, 46, 16); cx.fillText('확인', x + w - 44, y + h - 14); cx.restore(); }
+function w4SkyC(){
+  const t = perf, X = die.x, sy = die.y + A*.62, hz = sy - 46, lv = Math.min(1, Math.max(0, (VL() - W4C11)/(W4C12 - W4C11))), [c1, c2] = w4vCol(), Y = die.y - die.h - A*.35, fr = W4V.fresh;
+  cx.save();
+  const bg = cx.createLinearGradient(0, 0, 0, hz); bg.addColorStop(0, '#04050a'); bg.addColorStop(1, '#0c1020'); cx.fillStyle = bg; cx.fillRect(-40, -40, W + 80, hz + 60);
+  // 16진수 데이터 줄기
+  cx.save(); cx.font = '12px ui-monospace, monospace'; cx.textAlign = 'center'; for (let i = 0; i < 26; i++){ const r3 = rng(i*53 + 7), x = 20 + i*34 + r3()*10, sp = .03 + r3()*.04, off = (t*sp + r3()*600)%(hz + 200) - 100; for (let j = 0; j < 10; j++){ const y = off - j*15; if (y < -10 || y > hz) continue; const ch = '0123456789ABCDEF'[Math.floor((t*.01 + i*7 + j*3)%16)]; cx.fillStyle = `rgba(${j ? c1 : '255,255,255'},${(1 - j/10)*.35*(1 - fr*.6)})`; cx.fillText(ch, x, y); } } cx.restore();
+  // 신호 파형 지평선
+  cx.save(); cx.globalCompositeOperation = 'lighter'; cx.strokeStyle = `rgba(${c1},.7)`; cx.lineWidth = 2; cx.beginPath(); for (let x = -20; x <= W + 20; x += 6){ const gl = Math.random() < .03*(1 + W4V.glitch*5) ? (Math.random() - .5)*60 : 0, y = hz - 30 + Math.sin(x*.03 + t*.004)*10*(1 + W4V.glitch) + Math.sin(x*.11 - t*.007)*4 + gl; x === -20 ? cx.moveTo(x, y) : cx.lineTo(x, y); } cx.stroke(); cx.restore();
+  // 떠다니는 오류 창 (주사위와 안 겹치게 양옆)
+  const nW = 2 + Math.round(lv*2); for (let i = 0; i < nW; i++){ const r3 = rng(i*97 + 3), side = i%2 ? 1 : -1, x = 450 + side*(230 + r3()*120) - 90, y = 64 + r3()*140 + Math.sin(t*.0007 + i)*8; if (Math.floor(t/90 + i*7)%37 === 0) continue; w4vWin(x, y, 180, 78, W4VMSG[(i + Math.floor(t/4000))%W4VMSG.length], .55 + fr*.2, i%2 ? '60,90,200' : '200,60,90'); }
+  // 떨어지는 픽셀 조각
+  cx.save(); for (let i = 0; i < 30 + Math.round(lv*30); i++){ const r3 = rng(i*29 + 11), sp = .04 + r3()*.06, y = (r3()*(H + 40) + t*sp)%(H + 40) - 20, x = Math.round((r3()*W)/8)*8, s2 = r3() < .3 ? 8 : 4; cx.fillStyle = `rgba(${r3() < .5 ? c1 : c2},${.25 + r3()*.4})`; cx.fillRect(x, Math.round(y/4)*4, s2, s2); } cx.restore();
+  // 바닥: 빠진 타일이 있는 체크 바닥
+  { const fg = cx.createLinearGradient(0, hz, 0, H); fg.addColorStop(0, '#0e1222'); fg.addColorStop(1, '#04050a'); cx.fillStyle = fg; cx.fillRect(-40, hz, W + 80, H - hz + 40);
+    for (let r = 0; r < 9; r++){ const y0 = hz + Math.pow(r/9, 1.6)*(H - hz + 10), y1 = hz + Math.pow((r + 1)/9, 1.6)*(H - hz + 10); for (let c = -10; c <= 10; c++){ const k = rng(r*31 + c*7 + 200)(), x0a = 450 + c*40*(1 + (y0 - hz)/60), x1a = 450 + (c + 1)*40*(1 + (y0 - hz)/60), x0b = 450 + c*40*(1 + (y1 - hz)/60), x1b = 450 + (c + 1)*40*(1 + (y1 - hz)/60);
+      const miss = k < .08*(1 - fr), flick = k > .93 && Math.floor(t/120 + c)%5 === 0; if (miss) continue; cx.fillStyle = flick ? `rgba(${c2},.35)` : (r + c)%2 ? 'rgba(40,48,80,.55)' : 'rgba(22,26,46,.55)'; cx.beginPath(); cx.moveTo(x0a, y0); cx.lineTo(x1a, y0); cx.lineTo(x1b, y1); cx.lineTo(x0b, y1); cx.closePath(); cx.fill(); } }
+    cx.save(); cx.translate(X, sy + 4); cx.scale(1, .3); cx.strokeStyle = `rgba(${c1},.6)`; cx.lineWidth = 3; cx.strokeRect(-A*2.2, -A*2.2, A*4.4, A*4.4); const e = W4V.pulse >= 0 ? (t - W4V.pulse)/900 : 9; if (e < 1){ cx.globalCompositeOperation = 'lighter'; ['255,60,60', '60,255,120', '80,120,255'].forEach((rc, k) => { const u = Math.min(1, e*(1 + k*.12)), r2 = A*(1 + u*7); cx.strokeStyle = `rgba(${rc},${(1 - u)*.9})`; cx.lineWidth = 6*(1 - u) + 1; cx.strokeRect(-r2 + (k - 1)*6, -r2, r2*2, r2*2); }); } cx.globalCompositeOperation = 'lighter'; orbNeb(0, 0, A*2.4, c1, .25); cx.restore(); }
+  // 주사위 뒤 RGB 고리 · 마지막 빛
+  if (W4V.core > .01){ cx.save(); cx.globalCompositeOperation = 'lighter'; orbNeb(X, Y, A*(1.4 + W4V.core*3), c1, .5*W4V.core); orbNeb(X, Y, A*(.5 + W4V.core), '255,255,255', .85*W4V.core); cx.restore(); }
+  cx.restore();
+}
+// ---- 화면 후처리: 찢어짐 · RGB 갈라짐 · 픽셀 붕괴 · 재부팅 화면 · 위에서부터 다시 그려짐 (맨 앞에서 한 번)
+function w4vPost(){ const w = cv.width, h = cv.height, sc = w/W;
+  if (!W4V.cc) W4V.cc = document.createElement('canvas'); const c2 = W4V.cc;
+  const needCopy = W4V.tear > .01 || W4V.rgb > .01; if (needCopy){ if (c2.width !== w || c2.height !== h){ c2.width = w; c2.height = h; } const g = c2.getContext('2d'); g.clearRect(0, 0, w, h); g.drawImage(cv, 0, 0); }
+  cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0);
+  if (W4V.rgb > .01){ const o = W4V.rgb*10*sc; cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = .45*Math.min(1, W4V.rgb); cx.drawImage(c2, o, 0); cx.drawImage(c2, -o, 0); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; cx.fillStyle = `rgba(255,0,60,${.08*W4V.rgb})`; cx.fillRect(0, 0, w, h); }
+  if (W4V.tear > .01){ const n = Math.round(2 + W4V.tear*10); for (let i = 0; i < n; i++){ const y = Math.random()*h, hh = (4 + Math.random()*30)*sc, dx = (Math.random() - .5)*80*sc*W4V.tear; cx.drawImage(c2, 0, y, w, hh, dx, y, w, hh); if (Math.random() < .3){ cx.fillStyle = `rgba(${Math.random() < .5 ? '255,40,120' : '40,255,200'},.25)`; cx.fillRect(0, y, w, hh); } } }
+  // 픽셀 붕괴
+  if (W4V.dis > 0 && W4V.snap){ cx.fillStyle = '#000'; cx.fillRect(0, 0, w, h); const B = 24*sc, e = (perf - W4V.disT)/1000; if (!W4V.blocks){ W4V.blocks = []; for (let y = 0; y < h; y += B) for (let x = 0; x < w; x += B) W4V.blocks.push({x, y, d: Math.random()*.5 + (1 - y/h)*.3, vx: (Math.random() - .5)*2*sc}); }
+    W4V.blocks.forEach(b => { const u = Math.max(0, e - b.d); const yy = b.y + u*u*900*sc, xx = b.x + b.vx*u*60; if (yy > h) return; cx.globalAlpha = Math.max(0, 1 - u*.8); cx.drawImage(W4V.snap, b.x, b.y, B, B, xx, yy, B - 1, B - 1); }); cx.globalAlpha = 1; }
+  // 재부팅 화면
+  if (W4V.boot > .01){ cx.fillStyle = `rgba(0,0,0,${Math.min(1, W4V.boot*1.5)})`; cx.fillRect(0, 0, w, h); if (W4V.boot > .5){ const p = Math.min(1, (W4V.boot - .5)*2); cx.fillStyle = '#e8eef8'; cx.font = `${Math.round(22*sc)}px ui-monospace, monospace`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText('주사위 세계 재부팅 중' + '.'.repeat(1 + Math.floor(perf/300)%3), w/2, h*.44); cx.strokeStyle = '#e8eef8'; cx.lineWidth = 2*sc; cx.strokeRect(w*.3, h*.52, w*.4, 14*sc); cx.fillRect(w*.3 + 3*sc, h*.52 + 3*sc, (w*.4 - 6*sc)*p, 8*sc); if (Math.floor(perf/400)%2) cx.fillRect(w*.3, h*.62, 10*sc, 18*sc); } }
+  // 위에서부터 다시 그려짐
+  if (W4V.reveal >= 0 && W4V.reveal < 1){ const ry = W4V.reveal*h; cx.fillStyle = '#000'; cx.fillRect(0, ry, w, h - ry); cx.globalCompositeOperation = 'lighter'; const gg = cx.createLinearGradient(0, ry - 30*sc, 0, ry + 4*sc); gg.addColorStop(0, 'rgba(255,255,255,0)'); gg.addColorStop(1, 'rgba(255,255,255,.95)'); cx.fillStyle = gg; cx.fillRect(0, ry - 30*sc, w, 34*sc); }
+  cx.restore(); }
+function w4vFront(){ const X = die.x, Y = die.y - die.h - A*.35, [c1, c2] = w4vCol(), T = perf;
+  // 갑자기 쏟아지는 오류 창
+  W4V.wins = W4V.wins.filter(q => T - q.t < q.d); W4V.wins.forEach(q => w4vWin(q.x, q.y, 190, 80, q.m, Math.min(1, (T - q.t)/60)*(1 - Math.max(0, (T - q.t - q.d + 200)/200)), q.c));
+  // 픽셀 파편
+  if (W4V.pix.length){ W4V.pix.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .2; p.life++; cx.fillStyle = `rgba(${p.c},${Math.max(0, 1 - p.life/p.max)})`; cx.fillRect(Math.round(p.x/4)*4, Math.round(p.y/4)*4, p.s, p.s); }); W4V.pix = W4V.pix.filter(p => p.life < p.max && p.y < H + 20); }
+  if (W4V.flare > .01){ const f = W4V.flare; cx.save(); cx.globalCompositeOperation = 'lighter'; ['255,60,60', '60,255,120', '80,120,255'].forEach((rc, k) => { cx.strokeStyle = `rgba(${rc},${.7*f})`; cx.lineWidth = 3 + f*3; const o = (k - 1)*8*f; cx.beginPath(); cx.moveTo(X - 640, Y + o); cx.lineTo(X + 640, Y + o); cx.stroke(); }); orbNeb(X, Y, 120*f + 20, '255,255,255', .8*f); cx.restore(); }
+  w4vPost();
+  // 기본 잡음: 가끔 찢어짐
+  if (VL() > W4C11 && !W4V.boot && W4V.reveal < 0) W4V.tear = Math.max(W4V.tear*.85, Math.random() < .012 + W4V.glitch*.2 ? .4 + Math.random()*.4 : 0); }
+function w4vPix(x, y, n, sp, cols){ for (let i = 0; i < n; i++){ const a = Math.random()*Math.PI*2, v = sp*(.3 + Math.random()); W4V.pix.push({x, y, vx: Math.cos(a)*v, vy: Math.sin(a)*v - 3, s: Math.random() < .3 ? 8 : 4, c: cols[i%cols.length], life: 0, max: 50 + Math.random()*50}); } if (W4V.pix.length > 500) W4V.pix.splice(0, W4V.pix.length - 500); }
+function w4vPop(n){ const [c1] = w4vCol(); for (let i = 0; i < n; i++){ const side = Math.random() < .5 ? -1 : 1; W4V.wins.push({x: 450 + side*(150 + Math.random()*220) - 95, y: 30 + Math.random()*300, m: W4VMSG[Math.floor(Math.random()*W4VMSG.length)], t: perf + Math.random()*200, d: 900 + Math.random()*900, c: Math.random() < .5 ? '60,90,200' : '200,60,90'}); } if (W4V.wins.length > 40) W4V.wins.splice(0, W4V.wins.length - 40); }
+const w4vBeep = (f = 1000, d = .06, v = .012, dl = 0) => tone(f, d, 'square', v, null, dl);
+const w4vZz = (v = .01) => { for (let k = 0; k < 3; k++) tone(200 + Math.random()*2400, .03, 'square', v, null, k*.025); };
+// ---- 굴림 「프레임 드랍」: 주사위가 뚝뚝 끊기며 떠오르고 RGB로 갈라지다 → 순간이동하듯 사라졌다 나타나 꽂힘 · 픽셀이 사방으로 튐
+function stepW4RollC(a){
+  const t = Math.min(1, (perf - a.t0)/a.dur), cl = v => Math.max(0, Math.min(1, v)), ease = u => u < .5 ? 4*u*u*u : 1 - Math.pow(-2*u + 2, 3)/2, [c1, c2] = w4vCol();
+  const X = () => die.x, CY = () => die.y - die.h - A*.35, q = v => Math.round(v/18)*18;
+  const tx = a.x0 + (450 - a.x0)*ease(cl(t/.12)); die.y = a.y1;
+  let hh; if (t < .12) hh = 0; else if (t < .32) hh = 150*ease(cl((t - .12)/.2)); else if (t < .56) hh = 150 + Math.sin((t - .32)*20)*6; else if (t < .6) hh = 150; else if (t < .66) hh = 150*(1 - Math.pow(cl((t - .6)/.06), 2)); else if (t < .76) hh = 16*Math.sin(cl((t - .66)/.1)*Math.PI); else hh = 0;
+  const stut = t > .12 && t < .56; die.h = stut ? q(hh) : hh; die.x = stut ? q(tx) + (Math.random() < .1 ? (Math.random() - .5)*30 : 0) : tx;
+  W4V.glitch = t < .12 ? 0 : t < .56 ? .3 + .5*cl((t - .3)/.26) : Math.max(0, .8 - (t - .56)*6);
+  W4V.rgb = t > .2 && t < .58 ? .3 + .7*cl((t - .4)/.18) : Math.max(0, W4V.rgb - .08);
+  if (t > .14 && t < .56 && perf - (a.zz || 0) > 160){ a.zz = perf; w4vZz(.006); if (Math.random() < .3) W4V.tear = .6; }
+  if (t >= .56 && !a.blink){ a.blink = 1; die.x = 450; flash = {c: '255,255,255', a: .5}; w4vBeep(1800, .05, .02); w4vPix(X(), CY(), 50, 6, [c1, c2, '255,255,255']); }
+  if (t >= .56 && t < .6) die.glow = 0;
+  if (die.h > 8 && !stut) w4Hist();
+  const er = t < .62 ? ease(cl(t/.62))*.6 : .6 + .4*ease(cl((t - .62)/.04));
+  die.rx = a.rx0 + (TARGET[a.pip][0] - a.rx0)*er; die.ry = a.ry0 + (TARGET[a.pip][1] - a.ry0)*er; die.rz = (TARGET[a.pip][2] || 0)*er;
+  if (t >= .66 && !a.ld){ a.ld = 1; const YY = die.y + A*.4; W4S.stamp = perf; W4V.pulse = perf; shake = 24*juice(); hitstop(120); punch(.15); die.sq = .3; w4Impact(X(), YY - 10, c1, 1); W4V.tear = 1;
+    for (let i = 0; i < 3; i++) ring(X(), YY + 8, i === 0 ? 'rgba(255,60,60,' : i === 1 ? 'rgba(60,255,120,' : 'rgba(80,120,255,', 6 + i*3.5, 40 + i*12, true); tone(70, .14, 'sine', .12); w4vBeep(880, .08, .015); w4vBeep(1320, .08, .012, .08); w4vPix(X(), YY, 70, 8, [c1, c2, '255,255,255']); }
+  if (t >= 1){ W4V.glitch = 0; W4V.rgb = 0; land(); }
+}
+// ---- +140 「재부팅」: 오류 창이 쏟아지고 화면이 찢어지며 RGB로 갈라지다 → 세상이 픽셀 조각으로 무너져 떨어지고 → 까만 화면에 「재부팅 중…」
+//      → 위에서부터 한 줄씩 새로 그려지며 깨끗해진 세계에서 주사위가 RGB 빛으로 터짐
+function stepW4fRollC(a){
+  const t = Math.min(1, (perf - a.t0)/a.dur), cl = v => Math.max(0, Math.min(1, v)), ease = u => u < .5 ? 4*u*u*u : 1 - Math.pow(-2*u + 2, 3)/2, [c1, c2] = w4vCol(), B = .66;
+  const X = () => die.x, CY = () => die.y - die.h - A*.35;
+  die.x = a.x0 + (450 - a.x0)*ease(cl(t/.06)); die.y = a.y1;
+  if (t < .08) die.h = 110*ease(cl(t/.08)); else if (t < .4) die.h = 110 + Math.sin((t - .08)*14)*5 + (Math.random() - .5)*6*cl((t - .2)/.2); else if (t < B) die.h = 120; else if (t < .82) die.h = 120*(1 - Math.pow(cl((t - B)/.16), 2)); else if (t < .88){ const u = (t - .82)/.06; die.h = 22*4*u*(1 - u); } else die.h = 0;
+  W4V.glitch = t < .06 ? 0 : t < .4 ? cl((t - .06)/.34) : 0;
+  W4V.rgb = t > .1 && t < .4 ? cl((t - .1)/.3)*1.4 : 0;
+  if (t > .08 && t < .4 && perf - (a.pp || 0) > Math.max(70, 360 - (t - .08)*900)){ a.pp = perf; w4vPop(1 + Math.floor(t*4)); w4vBeep(600 + Math.random()*600, .05, .01); if (Math.random() < .5) W4V.tear = .5 + Math.random()*.6; }
+  // 픽셀 붕괴
+  if (t >= .4 && !a.dis){ a.dis = 1; const c2c = document.createElement('canvas'); c2c.width = cv.width; c2c.height = cv.height; c2c.getContext('2d').drawImage(cv, 0, 0); W4V.snap = c2c; W4V.blocks = null; W4V.dis = 1; W4V.disT = perf; W4V.wins = []; W4V.tear = 0; tone(200, .8, 'sawtooth', .02, 40); for (let k = 0; k < 6; k++) w4vBeep(400 - k*50, .06, .012, k*.07); }
+  if (t >= .5) W4V.dis = 0;
+  W4V.boot = t < .5 ? 0 : t < .6 ? cl((t - .5)/.02)*(.5 + .5*cl((t - .51)/.09)) : t < .62 ? 1 : 0;
+  if (t >= .52 && !a.bp){ a.bp = 1; w4vBeep(1000, .12, .02); }
+  if (t >= .6 && !a.bp2){ a.bp2 = 1; w4vBeep(1500, .1, .02); }
+  W4V.reveal = t < .62 ? -1 : t < B ? cl((t - .62)/.04) : -1; W4V.fresh = t > .62 ? Math.max(0, 1 - (t - .7)/.3) : 0;
+  if (t >= .62 && !a.rv){ a.rv = 1; W4V.snap = null; W4V.blocks = null; tone(220, .4, 'sine', .02, 880); }
+  W4V.core = t < .58 ? 0 : t < B ? cl((t - .62)/.04) : Math.max(0, 1 - (t - B)/.12);
+  if (t >= B && !a.boom){ a.boom = 1; a.bt = perf; W4V.pulse = perf; W4S.stamp = perf; flash = {c: '255,255,255', a: 1}; setTimeout(() => flash = {c: c1, a: .6}, 120); shake = 60*juice(); hitstop(360); punch(.26); die.glow = 2; raysUntil = perf + 4500; raysCol = '#f0fff8';
+    ['255,60,60', '60,255,120', '80,120,255'].forEach((rc, k) => { for (let i = 0; i < 3; i++) ring(X() + (k - 1)*6, die.y + A*.3, `rgba(${rc},`, 7 + i*3, 50 + i*14, i < 2); });
+    w4Lines(X(), CY(), 60, '255,255,255', 22, 150); w4vPix(X(), CY(), 220, 12, ['255,60,60', '60,255,120', '80,120,255', '255,255,255']); burst(X(), CY(), 120, '#ffffff', 13, {type: 'spark', g: .03});
+    [262, 392, 523, 659, 784, 1047].forEach((f2, k) => tone(f2, .9, 'triangle', .016, null, k*.03)); tone(44, .8, 'sine', .22); w4vBeep(2093, .1, .015, .2); }
+  W4V.flare = a.boom ? Math.max(0, 1 - (perf - a.bt)/2200) : 0;
+  if (t >= .9 && !a.en){ a.en = 1; [1047, 1319, 1568].forEach((f2, k) => tone(f2, .4, 'triangle', .01, null, k*.08)); }
+  const er = t < .4 ? ease(cl(t/.4))*.7 : t < B ? .7 : .7 + .3*ease(cl((t - B)/.05));
+  die.rx = a.rx0 + (TARGET[a.pip][0] - a.rx0)*er; die.ry = a.ry0 + (TARGET[a.pip][1] - a.ry0)*er; die.rz = (TARGET[a.pip][2] || 0)*er;
+  if (t >= .82 && !a.ld){ a.ld = 1; die.sq = .24; W4V.pulse = perf; tone(70, .12, 'sine', .12); w4vPix(X(), die.y + A*.4, 40, 6, [c1, c2]); }
+  if (t >= 1){ Object.assign(W4V, {glitch: 0, rgb: 0, tear: 0, dis: 0, snap: null, blocks: null, boot: 0, reveal: -1, core: 0, flare: 0, fresh: 0, wins: []}); land(); }
+}
+// ---- 강화 기믹 「픽셀 복구」: 그림 속 망가진 픽셀(지직거리는 칸)을 눌러 고쳐요. 망가진 칸은 옆으로 번져요 · 멀쩡한 칸을 누르면 실수
+let FXP = null;
+const FXPC = 8, FXPR = 6, FXPS = 34, fxpX0 = () => 586, FXPY0 = 112;
+// 멀쩡한 그림: 주사위 눈 5 모양 아이콘
+function fxpBase(c, r){ const pip = [[2, 1], [5, 1], [2, 4], [5, 4], [3, 2], [4, 2], [3, 3], [4, 3]].some(([x, y]) => x === c && y === r), edge = c === 0 || r === 0 || c === FXPC - 1 || r === FXPR - 1; return pip ? 2 : edge ? 1 : 0; }
+function w4ForgeC(){ const L = S.lv, c = forgeCost(L);
+  if (S.gold < c){ float(`골드 ${fmtK(c - S.gold)} 부족`, 450, 120, '#e6675e', 30); SFX.down(); return; }
+  au(); S.gold -= c; pkClear(); jd.forEach(o => o.visible = false); F = null;
+  const k0 = L - W4C11 - 1, bad = new Set(); while (bad.size < 4 + Math.floor(k0/2)) bad.add(Math.floor(Math.random()*FXPC*FXPR));
+  FXP = {L, k0, bad, fixed: 0, miss: 0, t0: perf + 800, lim: Math.max(8000, 11500 - k0*350), spread: Math.max(650, 1500 - k0*85), ls: perf + 800, fake: {}, fl: [], phase: 'play', start: bad.size}; mode = 'fxp';
+  float(`${lvText(L + 1)} 도전 · 지직거리는 칸을 눌러 고쳐요`, 450, 26, '#e8fff4', 24); w4vBeep(880); w4vBeep(1320, .06, .012, .08); fxpUI(); render(); }
+function fxpUI(){ const b = $('fxpBox'); if (!FXP){ b.hidden = true; return; } b.hidden = false; const M = FXP, mi = '■'.repeat(Math.max(0, 3 - M.miss)) + '□'.repeat(Math.min(3, M.miss));
+  $('fxpMsg').innerHTML = M.phase === 'done' ? (M.done ? `<b>💾 복구 완료!</b> <small>${M.fixed}칸 고침 · 실수 ${M.miss} · 남은 시간 ${(M.left/1000).toFixed(1)}초</small>` : `<b>💥 복구 실패</b> <small>${M.fixed}칸 고침 · 망가진 칸 ${M.bad.size}개 남음</small>`) : `<b>🛠️ 지직거리는 칸을 눌러 고쳐요</b> <b class="iv">남은 ${M.bad.size}칸 · ${mi}</b> <small>망가진 칸은 옆으로 번져요 · 멀쩡한 칸을 누르면 실수 (3번이면 끝) · 잠깐 깜빡이는 칸은 가짜!</small>`; }
+function fxpTap(x, y){ const M = FXP; if (!M || M.phase !== 'play' || perf < M.t0) return; const c = Math.floor((x - fxpX0())/FXPS), r = Math.floor((y - FXPY0)/FXPS); if (c < 0 || r < 0 || c >= FXPC || r >= FXPR) return; const i = r*FXPC + c, cx2 = fxpX0() + (c + .5)*FXPS, cy2 = FXPY0 + (r + .5)*FXPS, [c1, c2] = w4vCol();
+  if (M.bad.has(i)){ M.bad.delete(i); M.fixed++; M.fl.push({x: cx2, y: cy2, t: perf, ok: 1}); w4vBeep(1200 + Math.min(10, M.fixed)*60, .05, .016); tone(1568, .12, 'sine', .012); w4vPix(cx2, cy2, 12, 4, [c1, '255,255,255']); if (!M.bad.size){ M.done = true; M.left = Math.max(0, M.lim - (perf - M.t0)); fxpFinish(); } }
+  else { M.miss++; M.fl.push({x: cx2, y: cy2, t: perf, ok: 0}); tone(147, .2, 'square', .03); tone(110, .25, 'sine', .03, null, .05); shake = 8; W4V.tear = .6; if (M.miss >= 3) fxpFinish(); }
+  fxpUI(); }
+function fxpFinish(){ const M = FXP; if (!M || M.phase === 'done') return; M.phase = 'done'; M.dt = perf; const [c1, c2] = w4vCol();
+  if (M.done){ flash = {c: '230,255,240', a: .55}; shake = 12; [784, 1047, 1319, 1568].forEach((f2, k) => tone(f2, .3, 'triangle', .018, null, k*.06)); w4vPix(fxpX0() + FXPC*FXPS/2, FXPY0 + FXPR*FXPS/2, 120, 9, ['255,60,60', '60,255,120', '80,120,255', '255,255,255']); W4V.pulse = perf; }
+  else { tone(196, .25, 'triangle', .05); tone(131, .3, 'sine', .05, null, .1); W4V.tear = 1; W4V.rgb = .8; setTimeout(() => W4V.rgb = 0, 400); }
+  fxpUI(); setTimeout(fxpEnd, 1100); }
+function drawFxp(){ if (!FXP) return; const M = FXP, now = perf, [c1, c2] = w4vCol(), X0 = fxpX0(), Y0 = FXPY0;
+  if (M.phase === 'play' && now >= M.t0){ if (now > M.t0 + M.lim) fxpFinish(); else if (now > M.ls + M.spread && M.bad.size){ M.ls = now; const arr = [...M.bad], s2 = arr[Math.floor(Math.random()*arr.length)], c = s2%FXPC, r = Math.floor(s2/FXPC), nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => [c + dx, r + dy]).filter(([x, y]) => x >= 0 && y >= 0 && x < FXPC && y < FXPR).map(([x, y]) => y*FXPC + x).filter(k => !M.bad.has(k)); if (nb.length){ M.bad.add(nb[Math.floor(Math.random()*nb.length)]); w4vZz(.006); fxpUI(); } if (M.bad.size >= 18) fxpFinish(); }
+    if (M.k0 >= 4 && Math.random() < .012 + M.k0*.002){ const k = Math.floor(Math.random()*FXPC*FXPR); if (!M.bad.has(k)) M.fake[k] = now + 200; } }
+  cx.save(); cx.fillStyle = 'rgba(0,0,6,.55)'; cx.fillRect(-40, -40, W + 80, H + 80);
+  cx.fillStyle = '#0a0c16'; cx.fillRect(X0 - 10, Y0 - 10, FXPC*FXPS + 20, FXPR*FXPS + 20); cx.strokeStyle = `rgba(${c1},.6)`; cx.lineWidth = 2; cx.strokeRect(X0 - 10, Y0 - 10, FXPC*FXPS + 20, FXPR*FXPS + 20);
+  for (let r = 0; r < FXPR; r++) for (let c = 0; c < FXPC; c++){ const i = r*FXPC + c, x = X0 + c*FXPS, y = Y0 + r*FXPS, b = fxpBase(c, r), fk = M.fake[i] && now < M.fake[i];
+    if (M.bad.has(i) || fk){ for (let k = 0; k < 4; k++){ const sx = k%2, sy2 = k >> 1; cx.fillStyle = `rgb(${Math.floor(Math.random()*255)},${Math.floor(Math.random()*255)},${Math.floor(Math.random()*255)})`; cx.fillRect(x + 1 + sx*16 + (Math.random() - .5)*4, y + 1 + sy2*16, 16, 16); } }
+    else { cx.fillStyle = b === 2 ? '#ffffff' : b === 1 ? `rgb(${c1})` : 'rgb(30,36,60)'; cx.fillRect(x + 1, y + 1, FXPS - 2, FXPS - 2); if (b === 0){ cx.fillStyle = 'rgba(255,255,255,.04)'; cx.fillRect(x + 1, y + 1, FXPS - 2, 4); } } }
+  M.fl = M.fl.filter(f => now - f.t < 400); M.fl.forEach(f => { const e = (now - f.t)/400; cx.strokeStyle = f.ok ? `rgba(255,255,255,${1 - e})` : `rgba(255,80,80,${1 - e})`; cx.lineWidth = 2; cx.strokeRect(f.x - 14 - e*12, f.y - 14 - e*12, 28 + e*24, 28 + e*24); });
+  if (M.phase === 'play' && now >= M.t0){ const e = Math.min(1, (now - M.t0)/M.lim), bw = FXPC*FXPS + 20; cx.fillStyle = 'rgba(6,8,20,.9)'; cx.fillRect(X0 - 10, Y0 + FXPR*FXPS + 16, bw, 6); cx.fillStyle = e > .75 ? '#ff6a7a' : `rgb(${c1})`; cx.fillRect(X0 - 10, Y0 + FXPR*FXPS + 16, bw*(1 - e), 6); }
+  cx.restore(); if (M.phase === 'play' && Math.floor(now/250) !== M.ui){ M.ui = Math.floor(now/250); fxpUI(); } }
+async function fxpEnd(){ if (!FXP) return;
+  const M = FXP, L = M.L, done = !!M.done, frac = done ? M.left/M.lim : 0, bonus = done ? 3 + (frac > .5 ? 2 : frac > .25 ? 1 : 0) - Math.min(1, M.miss) : Math.floor(M.fixed/(M.fixed + M.bad.size)*2), perfect = done && M.miss === 0 && frac > .4;
+  mode = 'forge'; await sleep(150); FXP = null; fxpUI();
+  float(done ? `픽셀 복구 완료 · 보너스 +${bonus}${perfect ? ' ✨ 완벽' : ''}` : bonus ? `복구 실패 · 보너스 +${bonus}` : '복구 실패 · 보너스 없음', 450, 150, done ? '#e8fff4' : '#93a3ad', 34);
+  F = {L, faces: [0, 0], bonus: totalBonus() + bonus, shown: false}; render();
+  await rollJudge([0, 1]);
+  const [a, b] = F.faces, sum = a + b + F.bonus, ok = sum >= target(L), X = die.x, Y = die.y - die.h - A*.35, rl = `[${a}·${b}${F.bonus ? ` +${F.bonus}` : ''}]`, tag = `💾 ${perfect ? '완벽' : done ? '복구' : '실패'}`, [c1, c2] = w4vCol();
+  smGain(L);
+  if (ok){ const g2 = perfect ? 2 : 1; S.lv = Math.min(w4Next(L), L + g2); S.pity = 0; S.best = Math.max(S.best, S.lv); const newMat = mat(S.lv).name !== mat(L).name;
+    flash = {c: '240,255,248', a: g2 > 1 ? .8 : .55}; shake = g2 > 1 ? 30 : 18; punch(g2 > 1 ? .14 : .08); if (g2 > 1) hitstop(140); W4V.pulse = perf; W4V.tear = 1;
+    ['255,60,60', '60,255,120', '80,120,255'].forEach((rc, k) => ring(X + (k - 1)*5, Y, `rgba(${rc},`, 8 + g2*2, 44 + g2*10)); w4vPix(X, Y, 80 + g2*40, 9, ['255,60,60', '60,255,120', '80,120,255', '255,255,255']); w4Lines(X, Y, 24, '240,255,248', 12, 50);
+    float(g2 > 1 ? '완벽한 복구! 두 단계!' : '버그 수정 완료!', 450, 100, '#f0fff8', g2 > 1 ? 54 : 48); float(`${lvText(L)} → ${lvText(S.lv)}`, X, Y - 80, '#ffffff', 44);
+    w4vBeep(1047, .08, .02); w4vBeep(1319, .08, .018, .08); w4vBeep(1568, .1, .016, .16); if (g2 > 1) w4vBeep(2093, .12, .014, .26);
+    if (newMat) float(`${mat(S.lv).name} 주사위!`, X, Y - 150, '#f0fff8', 34);
+    log(`${rl} ${tag} · 성공${g2 > 1 ? ' (두 단계)' : ''} · ${dieName(S.lv)}`, 'y');
+    if (S.lv >= W4C12 && !S.w4c12){ S.w4c12 = true; log('재부팅 주사위 완성!!! 망가진 세계를 새로 켰어요 · 환생 세계 13장은 곧 열려요', 'y'); setTimeout(() => { float('재부팅 주사위 완성!!!', 450, 90, '#f0fff8', 56); raysUntil = perf + 6000; raysCol = '#f0fff8'; SFX.fanfare(); }, 500); }
+  } else { S.pity = Math.min(3, S.pity + 1); let d = 1; const protect = $('useCharm').checked && S.charms > 0;
+    if (protect){ S.charms--; d = 0; ring(X, Y, 'rgba(120,200,255,', 8, 45); flash = {c: '140,200,255', a: .45}; float('부적이 막았다!', X, Y - 90, '#9fd8ff', 40); SFX.save(); }
+    else if (Math.random()*100 < smDown()){ d = 0; float('숙련으로 버텼다!', X, Y - 90, '#ffb13b', 34); }
+    const back = Math.max(W4C11 + 1, L - d), lost = L - back; S.lv = back;
+    if (!protect){ flash = {c: lost ? '20,0,10' : '90,96,110', a: lost ? .45 : .3}; shake = 10 + lost*8; W4V.tear = 1; float(lost ? '데이터가 손상됐다… −1' : '저장해 뒀다!', X, Y - 80, lost ? '#ff9ab0' : '#93a3ad', 40); tone(196, .25, 'triangle', .05); tone(147, .3, 'sine', .05, null, .1); }
+    log(`${rl} ${tag} · 실패${lost ? ` · ${lvText(L)} → ${lvText(S.lv)}` : ''}`, 'b'); }
+  settle(); save(); render(); }
+cv.addEventListener('pointerdown', e => { if (mode !== 'fxp') return; e.preventDefault(); const r = cv.getBoundingClientRect(); fxpTap((e.clientX - r.left)*W/r.width, (e.clientY - r.top)*H/r.height); });
 /* =================== 2세계 2장 「보석 금고」 (보석 +1 ~ +10) · 20면체 보석 주사위 (눈 1~20) =================== */
 const W3T2 = [20, 22, 23, 25, 26, 28, 29, 31, 32, 34];
 const dieN = () => S.world === 4 ? 8 : S.world === 3 ? (S.lv > W3C1 ? 20 : 10) : 6;
@@ -11624,6 +11821,8 @@ function drawOmFx(front){
   }
 }
 function stepRoll(){
+  if (anim.w4v) return stepW4fRollC(anim);
+  if (anim.w4rC) return stepW4RollC(anim);
   if (anim.w4h) return stepW4fRollB(anim);
   if (anim.w4rB) return stepW4RollB(anim);
   if (anim.w4w) return stepW4fRollA(anim);
@@ -11967,7 +12166,8 @@ function awaken(){
 }
 async function forge(){
   if (busy() || S.lv >= MAX) return;
-  if (S.world === 4 && S.lv >= W4MAX){ float('환생 세계 12장은 곧 열려요', 450, 120, '#ffe8a0', 30); return; }
+  if (S.world === 4 && S.lv >= W4MAX){ float('환생 세계 13장은 곧 열려요', 450, 120, '#ffe8a0', 30); return; }
+  if (S.world === 4 && S.lv > W4C11) return w4ForgeC();
   if (S.world === 4 && S.lv > W4C10) return w4ForgeB();
   if (S.world === 4 && S.lv > W4C9) return w4ForgeA();
   if (S.world === 4 && S.lv > W4C8) return w4Forge9();
@@ -12102,6 +12302,7 @@ function resolveForge(kind){
     if (S.world === 4 && S.lv > W4C2 && !S.w4c3o){ S.w4c3o = true; log('❄️ 환생 세계 3장 「설국」이 열렸어요 · 이제부터 10단계마다 새 세계', 'y'); setTimeout(() => { float('❄️ 설국', 450, 100, '#e8f4ff', 56); raysUntil = perf + 3000; raysCol = '#c8f0ff'; W4S.stamp = perf; w4SnowPx(450, 200, 80, 8); }, 400); }
     if (S.world === 4 && S.lv > W4C3 && !S.w4c4o){ S.w4c4o = true; log('🌀 환생 세계 4장 「회전 경기장」이 열렸어요 · 이번 장은 주사위 대신 8각 팽이를 강화해요 (멈췄을 때 앞면 숫자)', 'y'); setTimeout(() => { float('🌀 팽이', 450, 100, '#ffe0a0', 56); raysUntil = perf + 3000; raysCol = '#ffd8a0'; W4S.stamp = perf; }, 400); }
     if (S.world === 4 && S.lv > W4C4 && !S.w4c5o){ S.w4c5o = true; log('🎆 환생 세계 5장 「불꽃 축제」가 열렸어요 · 다시 주사위로!', 'y'); setTimeout(() => { float('🎆 불꽃 축제', 450, 100, '#ffd890', 56); W4S.stamp = perf; for (let k = 0; k < 5; k++) setTimeout(() => w4Burst(150 + Math.random()*600, 60 + Math.random()*120, 90, 5, w4kCols(), 'peony'), k*180); }, 400); }
+    if (S.world === 4 && S.lv > W4C11 && !S.w4c12o){ S.w4c12o = true; log('👾 환생 세계 12장 「글리치 월드」가 열렸어요 · 이제부터 강화할 때 픽셀 복구로 보너스!', 'y'); setTimeout(() => { float('👾 글리치 월드', 450, 100, '#e8fff4', 56); W4V.pulse = perf; W4V.tear = 1; W4V.rgb = 1; setTimeout(() => W4V.rgb = 0, 500); w4vPop(4); w4vZz(.02); }, 400); }
     if (S.world === 4 && S.lv > W4C10 && !S.w4c11o){ S.w4c11o = true; log('🧊 환생 세계 11장 「4차원 방」이 열렸어요 · 이제부터 강화할 때 그림자 맞추기로 보너스!', 'y'); setTimeout(() => { float('🧊 4차원 방', 450, 100, '#e8f6ff', 56); W4H.pulse = perf; W4H.blast = perf; flash = {c: '200,240,255', a: .6}; w4hTone(523); w4hTone(784, .1); }, 400); }
     if (S.world === 4 && S.lv > W4C9 && !S.w4c10o){ S.w4c10o = true; log('🌬️ 환생 세계 10장 「바람의 언덕」이 열렸어요 · 폭풍이 걷히고 해가 떴어요 · 이제부터 강화할 때 바람 가르기로 보너스!', 'y'); setTimeout(() => { float('🌬️ 바람의 언덕', 450, 100, '#ffffff', 56); W4W.pulse = perf; flash = {c: '255,255,255', a: .6}; w4wWhoosh(.03, 0, false); burst(450, 200, 60, '#ffffff', 12, {g: .005, life: 120}); }, 400); }
     if (S.world === 4 && S.lv > W4C8 && !S.w4c9o){ S.w4c9o = true; log('⚡ 환생 세계 9장 「뇌운 신전」이 열렸어요 · 이제부터 강화할 때 번개 기억으로 보너스!', 'y'); setTimeout(() => { float('⚡ 뇌운 신전', 450, 100, '#e8f2ff', 56); W4Z.pulse = perf; flash = {c: '230,240,255', a: .6}; w4zStrike(450, -20, die.x, die.y - A*.35, '220,235,255', 1.6, 600, 4, false, 1); w4zThunder(.1); }, 400); }
@@ -15343,7 +15544,7 @@ function render(){
   const L = S.lv, maxed = L >= (S.world === 4 ? W4MAX : S.world === 3 ? W3MAX : S.world === 2 ? W2MAX : MAX), b = busy(), G = fmtK;
   if (TARGET._w !== tgKey()) applyTargets();
   { const wb = $('worldBar'), on = w2Open(); wb.hidden = !on; if (on){ const w2 = S.world === 2, nr = RELICS.filter((r, i) => w1Best() >= r.L).length;
-    if (S.world === 4){ $('worldName').innerHTML = `♻️ <b>환생 세계 · ${S.lv > W4C10 ? '4차원 방' : S.lv > W4C9 ? '바람의 언덕' : S.lv > W4C8 ? '뇌운 신전' : S.lv > W4C7 ? '성운' : S.lv > W4C6 ? '태엽 시계탑' : S.lv > W4C5 ? '빛의 연구소' : S.lv > W4C4 ? '불꽃 축제' : S.lv > W4C3 ? '회전 경기장' : S.lv > W4C2 ? '설국' : S.lv > W4C1 ? '잠든 도서관' : '선율의 홀'}</b> <small>${w4IsTop() ? '8각 팽이' : '8면체 주사위'} · 예전 세계는 그대로 보관 중</small>`; $('worldBtn').textContent = `🌍 1세계로`; $('worldBtn').disabled = b; }
+    if (S.world === 4){ $('worldName').innerHTML = `♻️ <b>환생 세계 · ${S.lv > W4C11 ? '글리치 월드' : S.lv > W4C10 ? '4차원 방' : S.lv > W4C9 ? '바람의 언덕' : S.lv > W4C8 ? '뇌운 신전' : S.lv > W4C7 ? '성운' : S.lv > W4C6 ? '태엽 시계탑' : S.lv > W4C5 ? '빛의 연구소' : S.lv > W4C4 ? '불꽃 축제' : S.lv > W4C3 ? '회전 경기장' : S.lv > W4C2 ? '설국' : S.lv > W4C1 ? '잠든 도서관' : '선율의 홀'}</b> <small>${w4IsTop() ? '8각 팽이' : '8면체 주사위'} · 예전 세계는 그대로 보관 중</small>`; $('worldBtn').textContent = `🌍 1세계로`; $('worldBtn').disabled = b; }
     else if (S.world === 3){ $('worldName').innerHTML = `🏙️ <b>2세계 · 네온 시티</b> <small>10면체 주사위 · 1세계 ${lvW1()} 보관 중</small>`; $('worldBtn').textContent = `🌍 1세계로`; $('worldBtn').disabled = b; }
     else $('worldName').innerHTML = w2 ? `🌌 <b>균열 · 거울 세계</b> <small>유물 ${nr}개 · 1세계 ${lvW1()} 안전하게 보관 중</small>` : `🌍 <b>1세계</b> <small>${S.wSave && S.wSave[2] ? '균열 ' + (S.wSave[2].lv > W2C3 ? '성계 +' + (S.wSave[2].lv - W2C3) : S.wSave[2].lv > W2C2 ? '심해 +' + (S.wSave[2].lv - W2C2) : S.wSave[2].lv > W2C1 ? '그림자 +' + (S.wSave[2].lv - W2C1) : '거울 +' + S.wSave[2].lv) + ' 보관 중' : '균열의 문이 열려 있어요'}</small>`; if (S.world !== 3 && S.world !== 4){ $('worldBtn').textContent = w2 ? `🌍 1세계로 (${lvW1()})` : '🌌 균열로'; $('worldBtn').disabled = b; }
     wb.classList.toggle('w3', S.world === 3); wb.classList.toggle('w4', S.world === 4); w3BarRender(b); w4BarRender(b); } }
@@ -15371,7 +15572,7 @@ function render(){
   $('fFail').innerHTML = tmS ? '<span class="warn">1 하락</span> (천공 +1 아래로는 안 내려가요) · 85% 넘게 유지하고 성공하면 +2' : acS ? '<span class="warn">1 하락</span> (연금술 +1 아래로는 안 내려가요) · 모두 잇고 성공하면 +2' : stS ? '<span class="warn">1 하락</span> (폭풍 +1 아래로는 안 내려가요) · 여섯 번 모두 막고 성공하면 +2' : skS ? '<span class="warn">1 하락</span> (벚꽃 +1 아래로는 안 내려가요) · 여덟 장 모두 맞히고 성공하면 +2' : arS ? '<span class="warn">1 하락</span> (오락실 +1 아래로는 안 내려가요) · 한 칸도 안 잃고 5층을 쌓고 성공하면 +2' : pxS ? '<span class="warn">1 하락</span> (불사조 +1 아래로는 안 내려가요) · 85% 넘게 유지하고 성공하면 +2' : sdS ? '<span class="warn">1 하락</span> (사막 +1 아래로는 안 내려가요) · 스카라베를 찾고 성공하면 +2' : mkS ? '<span class="warn">1 하락</span> (수묵 +1 아래로는 안 내려가요) · 끝까지 다 맞히고 성공하면 +2' : crS ? '<span class="warn">1 하락</span> (결정 +1 아래로는 안 내려가요) · 5번 이상 깎고 성공하면 +2' : ckS ? '<span class="warn">1 하락</span> (태엽 +1 아래로는 안 내려가요) · 더블로 성공하면 +2' : ygS ? '목표를 넘치면 <span class="warn">−1</span>, 덜 자란 채 멈추면 유지 (근원 +1 아래로는 안 내려가요)' : olS ? '1:2면 <span class="warn">−1</span>, 0:2면 <span class="bad">−2</span> (천계 +1 아래로는 안 내려가요)' : etS ? '고른 카드에 따라 <span class="warn">−1~2</span> 또는 유지 (영원 +1 아래로는 안 내려가요)' : infS ? '<span class="warn">이번 연쇄로 오른 단계가 전부 날아감</span>' : dz ? (L - MAX2 >= 5 ? '<span class="warn">1 하락</span>' : '그대로 유지') : maxed || ritual ? '—' : L === MAX0 + 1 || L === MAX1 + 1 || L === MAX3 + 1 ? '그대로 유지' : L >= 5 ? '<span class="warn">1 하락</span>' : '그대로 유지';
   $('fBreak').innerHTML = tmS ? '<span class="ok">없음</span>' : acS ? '<span class="ok">없음</span>' : stS ? '<span class="ok">없음</span>' : skS ? '<span class="ok">없음</span>' : arS ? '<span class="ok">없음</span>' : pxS ? '<span class="ok">없음</span>' : sdS ? '<span class="ok">없음</span> · 🐍 코브라를 고르면 보너스 −1' : mkS ? '<span class="ok">없음</span> · 틀리면 그때까지 맞힌 수 −1 만큼만 보너스' : crS ? '<span class="ok">없음</span> · 금이 가면 보너스 −1로 바로 판정' : ckS ? '<span class="ok">없음</span> · ⚙ 칸에 멈추면 보너스 −2' : ygS ? '<span class="ok">없음</span>' : olS ? '<span class="ok">없음</span>' : etS ? '<span class="ok">없음</span>' : infS ? '<span class="bad">1·1이면 시작 단계에서 1 더 하락</span>' : dz ? '<span class="ok">없음 (실력으로만)</span>' : maxed || ritual ? '—' : L > MAX3 ? '<span class="bad">1·1이면 태초 해제 (신기로)</span>' : L > MAX1 ? '<span class="bad">1·1이면 각성 해제 (초월 +10으로)</span>' : L > MAX0 ? '<span class="bad">1·1이면 초월 해제 (+20으로)</span>' : L >= 10 ? '<span class="bad">1·1 또는 합 4 이하</span>' : L >= 5 ? '<span class="bad">1·1</span>' : '<span class="ok">없음</span>';
   $('fPity').textContent = `${S.pity}회 (판정 +${bonus}, 최대 +3)`;
-  if (maxed){ $('pbar').innerHTML = ''; $('plegend').textContent = S.world === 4 ? '환생 세계 11장 완료 · 초차원 주사위 · 12장은 곧 열려요' : S.world === 3 ? '2세계 2장 완료 · 크라운 다이아 주사위 · 3장은 곧 열려요' : S.world === 2 ? '균열 4장 완료 · 별의 요람 주사위 · 5장은 곧 열려요' : '1세계 완주 · 천공 주사위 · 균열의 문이 열렸어요'; }
+  if (maxed){ $('pbar').innerHTML = ''; $('plegend').textContent = S.world === 4 ? '환생 세계 12장 완료 · 재부팅 주사위 · 13장은 곧 열려요' : S.world === 3 ? '2세계 2장 완료 · 크라운 다이아 주사위 · 3장은 곧 열려요' : S.world === 2 ? '균열 4장 완료 · 별의 요람 주사위 · 5장은 곧 열려요' : '1세계 완주 · 천공 주사위 · 균열의 문이 열렸어요'; }
   else if (ritual && tmR){ $('pbar').innerHTML = '<i style="width:100%;background:linear-gradient(90deg,#2a58a8,#cfe2f8,#fff2d8,#cfe2f8,#2a58a8)"></i>'; $('plegend').textContent = '연금술을 넘어 1세계의 마지막 · 천공으로 · 별가루 1638400'; }
   else if (tmS){ $('pbar').innerHTML = '<i style="width:35%;background:#6a9ae0"></i><i style="width:30%;background:#d8b060"></i><i style="width:35%;background:#6a9ae0"></i>'; $('plegend').innerHTML = `<span>금빛 칸 ${Math.round(balW(L)*100)} · 추 ×${balF(L).toFixed(1)}</span><span>85% 넘게 유지 +2</span>`; }
   else if (ritual && acR){ $('pbar').innerHTML = '<i style="width:100%;background:linear-gradient(90deg,#06041a,#3a2660,#ffd27a,#3a2660,#06041a)"></i>'; $('plegend').textContent = '폭풍을 넘어 연금술 단계로 · 별가루 819200'; }
@@ -15526,6 +15727,7 @@ function render(){
   $('mgBest').textContent = S.mgBest ? `최고 ${fmtK(S.mgBest)}점 · 같은 눈 3개 → 한 단계 위, 6 셋 → 보석 폭발` : '같은 눈 3개를 붙이면 합쳐져요. 6이 셋이면 보석 폭발!';
   { const tot = Object.values(S.pzStars).reduce((a, b) => a + b, 0); $('pzInfo').textContent = S.pzLv > 1 ? `${S.pzLv}단계 도전 중 · 모은 별 ★${tot}` : '주사위를 데굴데굴 굴려서 맞는 숫자로 도착해요'; }
   $('jpInfo').textContent = S.jpBest ? `최고 당첨 ${fmtK(S.jpBest)} 골드 · 잭팟 ${S.jpJack}번` : '주사위 3개 슬롯머신! 같은 눈 셋이면 코인 폭포';
+  $('wcBestT').textContent = S.wcBest ? `최고 기록 ${S.wcBest.toLocaleString()}점 · 많이 가를수록 골드와 별가루` : '화살표 방향으로 화면을 쓸어요 · 빨강은 반대로!';
   $('twBest').textContent = S.twBest ? `최고 기록 ${S.twBest}층 · 높이 쌓을수록 골드와 별가루` : '타이밍 맞춰 눌러서 주사위를 높이 쌓아요';
   $('pkBonus').textContent = `강화 ${lvText(L)} → 배당 +${Math.round(pkLvBonus()*100)}%`;
   $('paytable').innerHTML = PK.filter(h => h.pay).map(h => `<tr><td>${h.name} <small>${h.desc}</small></td><td>×${(h.pay*(1 + pkLvBonus())).toFixed(2)}</td></tr>`).join('') + '<tr><td><small>투페어 이하</small></td><td style="color:var(--muted)">꽝</td></tr>';
@@ -16003,6 +16205,95 @@ function drawTower(){
 }
 tcv.addEventListener('pointerdown', e => { e.preventDefault(); twDrop(); });
 $('twOpen').onclick = twOpen;
+/* =================== 🌬️ 바람 가르기 (놀이) =================== */
+const wcv = $('wcv'), wg2 = wcv.getContext('2d'), WCW = 360, WCH = 640;
+const WC = {on: false, run: false, g: null, parts: [], gusts: [], texts: [], shake: 0, flash: 0, flashC: '255,255,255', windK: 0, ptr: null, overT: 0, reward: ''};
+const WCD = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
+const wcRng = s => { s = (s*7919 + 104729)%2147483647 || 1; for (let k = 0; k < 3; k++) s = s*16807%2147483647; return () => (s = s*16807%2147483647)/2147483647; };
+const wcWhoosh = (v = .03) => { tone(200, .3, 'sawtooth', v*.15, 1100); tone(500, .25, 'sine', v*.5, 1800); };
+const WCP = [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760];
+function wcSize(){ const dpr = Math.min(2, window.devicePixelRatio || 1), w = wcv.clientWidth || 360; wcv.width = Math.round(w*dpr); wcv.height = Math.round(w*16/9*dpr); wg2.setTransform(wcv.width/WCW, 0, 0, wcv.width/WCW, 0, 0); }
+function wcOpen(){ if (busyL() || SH.on) return; au(); $('windcut').hidden = false; WC.on = true; WC.run = false; WC.g = null; requestAnimationFrame(wcSize); $('wcAgain').hidden = false; $('wcAgain').textContent = '시작'; $('wcMsg').textContent = '화살표 방향으로 화면을 쓸어요 · 빨강은 반대로!'; requestAnimationFrame(wcFrame); }
+function wcClose(){ WC.on = false; WC.run = false; $('windcut').hidden = true; render(); }
+function wcStart(){ au(); WC.parts = []; WC.gusts = []; WC.texts = []; WC.g = {score: 0, combo: 0, maxCombo: 0, hits: 0, lives: 3, lv: 1, cur: null, next: null, fever: 0, feverT: 0}; WC.g.cur = wcMake(); WC.g.cur.ts = perf + 700; WC.g.next = wcMake(); WC.run = true; $('wcAgain').hidden = true; $('wcMsg').textContent = '놓치면 잎이 하나 떨어져요 (3장) · 방향키·WASD도 돼요'; wcWhoosh(.04); }
+function wcMake(){ const G = WC.g, lv = G.lv, r = Math.random(); let kind = 'n';
+  if (G.fever > 0) kind = 'gold'; else if (lv >= 5 && r < .12) kind = 'dbl'; else if (lv >= 4 && r < .24) kind = 'spin'; else if (lv >= 2 && r < .24 + Math.min(.2, lv*.03)) kind = 'rev'; else if (r > .93) kind = 'gold';
+  const d = lv >= 3 ? Math.floor(Math.random()*8) : Math.floor(Math.random()*4)*2;
+  return {d, kind, need: kind === 'dbl' ? 2 : 1, ts: 0, win: Math.max(650, 1500 - (lv - 1)*85) + (kind === 'spin' ? 500 : 0) + (kind === 'dbl' ? 450 : 0), spin: kind === 'spin' ? 650 + Math.random()*300 : 0}; }
+const wcWant = a => a.kind === 'rev' ? (a.d + 4)%8 : a.d;
+const WCAY = 250;
+function wcJudge(dx, dy){ const G = WC.g; if (!WC.run || !G) return; const a = G.cur; if (!a || perf < a.ts) return;
+  const ang = Math.atan2(dy, dx), d = G.lv >= 3 ? ((Math.round(ang/(Math.PI/4))%8) + 8)%8 : (((Math.round(ang/(Math.PI/2))%4) + 4)%4)*2;
+  if (a.kind === 'spin' && perf < a.ts + a.spin) return wcMiss('아직 돌고 있어요');
+  if (d === wcWant(a)){ a.need--; wcHit(a, d); if (a.need <= 0) wcAdvance(); else { a.ts = perf + 60; tone(1319, .12, 'triangle', .03); } }
+  else wcMiss(a.kind === 'rev' ? '빨강은 반대로!' : '방향이 달라요'); }
+function wcHit(a, d){ const G = WC.g, react = Math.max(0, Math.min(1, (perf - a.ts - a.spin)/a.win)), mult = (a.kind === 'gold' ? 3 : 1)*(G.fever > 0 ? 2 : 1)*(1 + Math.floor(G.combo/10)*.5), pts = Math.round((100 + Math.round((1 - react)*100))*mult);
+  G.combo++; G.maxCombo = Math.max(G.maxCombo, G.combo); G.hits++; G.score += pts; WC.windK = 1;
+  const [ux, uy] = WCD[d], L = Math.hypot(ux, uy);
+  WC.gusts.push({x: WCW/2, y: WCAY, ux: ux/L, uy: uy/L, t: perf, gold: a.kind === 'gold' || G.fever > 0});
+  for (let i = 0; i < 16; i++) WC.parts.push({x: WCW/2 + (Math.random() - .5)*50, y: WCAY + (Math.random() - .5)*50, vx: ux/L*(3 + Math.random()*7) + (Math.random() - .5)*2, vy: uy/L*(3 + Math.random()*7) + (Math.random() - .5)*2 - 1, life: 0, max: 50 + Math.random()*40, seed: Math.random() < .6, rot: Math.random()*6});
+  WC.texts.push({x: WCW/2 + ux/L*80, y: WCAY + uy/L*60 - 20, s: `+${pts}`, t: perf, c: a.kind === 'gold' || G.fever > 0 ? '#ffc83a' : '#ffffff'});
+  tone(WCP[Math.min(9, G.combo%10)]*(G.fever > 0 ? 1.5 : 1), .22, 'triangle', .035); wcWhoosh(.02);
+  if (G.combo%10 === 0){ [784, 1047, 1319].forEach((f, k) => tone(f, .3, 'triangle', .025, null, k*.06)); WC.texts.push({x: WCW/2, y: WCAY - 110, s: `${G.combo} 연속!`, t: perf, c: '#ffffff', big: 1}); }
+  if (G.combo >= 25 && G.combo%25 === 0){ G.fever = 1; G.feverT = perf + 6000; WC.flash = .6; WC.flashC = '255,220,120'; WC.texts.push({x: WCW/2, y: WCAY - 145, s: '돌풍 타임!', t: perf, c: '#ffc83a', big: 1}); [523, 659, 784, 1047, 1319].forEach((f, k) => tone(f, .35, 'triangle', .03, null, k*.05)); }
+  if (G.hits%12 === 0){ G.lv++; WC.texts.push({x: WCW/2, y: 470, s: `레벨 ${G.lv}${G.lv === 2 ? ' · 빨간 화살표' : G.lv === 3 ? ' · 대각선' : G.lv === 4 ? ' · 도는 화살표' : G.lv === 5 ? ' · 두 겹 화살표' : ' · 더 빠르게'}`, t: perf, c: '#ffffff', big: 1}); tone(392, .25, 'sine', .03, 784); } }
+function wcMiss(why){ const G = WC.g; G.lives--; G.combo = 0; WC.shake = 12; WC.flash = .45; WC.flashC = '255,90,78'; WC.texts.push({x: WCW/2, y: WCAY - 110, s: why, t: perf, c: '#ff5a4e', big: 1}); tone(147, .25, 'triangle', .06); tone(110, .3, 'sine', .05, null, .05); if (G.lives <= 0) wcOver(); else wcAdvance(); }
+function wcAdvance(){ const G = WC.g; G.cur = G.next; G.cur.ts = perf + 180; G.next = wcMake(); }
+function wcOver(){ const G = WC.g; WC.run = false; WC.overT = perf; const h = G.hits, newBest = G.score > (S.wcBest || 0), g = Math.round(bScale()*.2*Math.pow(h, 1.35)), sd = Math.floor(h/20);
+  S.wcGames = (S.wcGames || 0) + 1; if (newBest) S.wcBest = G.score; S.wcHits = Math.max(S.wcHits || 0, h);
+  if (h > 0){ S.gold += g; S.stardust += w2Sd(sd); }
+  WC.reward = h ? `+${fmtK(g)} 골드` + (sd ? ` · ✨${sd}` : '') : '';
+  log(`바람 가르기 ${G.score.toLocaleString()}점 · ${h}번 가름` + (newBest ? ' · 최고 기록!' : '') + (h ? ` · ${WC.reward}` : ''), newBest ? 'y' : '');
+  $('wcMsg').textContent = h ? `${G.score.toLocaleString()}점! ` + (newBest ? '🏆 최고 기록! ' : `(최고 ${(S.wcBest || 0).toLocaleString()}점) `) + WC.reward : '아쉬워요! 다시 해 봐요';
+  $('wcAgain').hidden = false; $('wcAgain').textContent = '다시 하기'; [523, 392, 330, 262].forEach((f, k) => tone(f, .3, 'triangle', .03, null, k*.1)); if (newBest && h >= 10) SFX.fanfare();
+  save(); render(); }
+let wcCloud = null;
+function wcClouds(){ if (wcCloud) return wcCloud; const c = document.createElement('canvas'); c.width = 800; c.height = 200; const g = c.getContext('2d'), r = wcRng(77);
+  for (let n = 0; n < 4; n++){ const x0 = 100 + n*190 + r()*40, y0 = 120 + r()*30, sz = .55 + r()*.4; for (let i = 0; i < 14; i++){ const x = x0 + (r() - .5)*150*sz, y = y0 - Math.abs(r() - .5)*70*sz, rad = (24 + r()*30)*sz, gg = g.createRadialGradient(x, y - rad*.35, rad*.1, x, y, rad); gg.addColorStop(0, 'rgba(255,255,255,.97)'); gg.addColorStop(.75, 'rgba(236,244,252,.85)'); gg.addColorStop(1, 'rgba(210,224,240,0)'); g.fillStyle = gg; g.beginPath(); g.arc(x, y, rad, 0, Math.PI*2); g.fill(); } }
+  return wcCloud = c; }
+function wcSeed(x, y, s, rot, al){ const g = wg2; g.save(); g.translate(x, y); g.rotate(rot); g.globalAlpha = al; g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = .9; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, 9*s); for (let k = 0; k < 9; k++){ const a = -Math.PI/2 + (k - 4)*.32; g.moveTo(0, 0); g.lineTo(Math.cos(a)*7*s, Math.sin(a)*7*s); } g.stroke(); g.fillStyle = '#9a7a50'; g.fillRect(-.8, 8*s, 1.6, 3*s); g.restore(); }
+function wcArrow(g, sc){ g.beginPath(); g.moveTo(48*sc, 0); g.lineTo(8*sc, -34*sc); g.lineTo(8*sc, -13*sc); g.lineTo(-44*sc, -13*sc); g.lineTo(-44*sc, 13*sc); g.lineTo(8*sc, 13*sc); g.lineTo(8*sc, 34*sc); g.closePath(); }
+const wcCol = k => k === 'rev' ? '#ff5a4e' : k === 'gold' ? '#ffc83a' : k === 'dbl' ? '#7a5ad8' : k === 'spin' ? '#2aa58a' : '#1d5fa8';
+function wcFrame(){ if (!WC.on) return; requestAnimationFrame(wcFrame); const g = wg2, now = perf, G = WC.g, fev = G && G.fever > 0, W = WCW, H = WCH;
+  WC.windK *= .96; if (G && G.fever > 0 && now > G.feverT) G.fever = 0;
+  if (WC.run && G && G.cur && now > G.cur.ts + G.cur.spin + G.cur.win) wcMiss('놓쳤어요');
+  g.save(); if (WC.shake > .3){ g.translate((Math.random() - .5)*WC.shake, (Math.random() - .5)*WC.shake); WC.shake *= .86; }
+  const sk = g.createLinearGradient(0, 0, 0, H); sk.addColorStop(0, fev ? '#2a6fd0' : '#3f8ee0'); sk.addColorStop(.62, fev ? '#ffe2a8' : '#cdeeff'); g.fillStyle = sk; g.fillRect(-20, -20, W + 40, H + 40);
+  g.save(); g.globalCompositeOperation = 'lighter'; const sg = g.createRadialGradient(300, 80, 0, 300, 80, 110); sg.addColorStop(0, 'rgba(255,250,220,.9)'); sg.addColorStop(.25, 'rgba(255,240,200,.35)'); sg.addColorStop(1, 'rgba(255,240,200,0)'); g.fillStyle = sg; g.fillRect(190, -30, 220, 220); g.restore();
+  const cl = wcClouds(), cs = (now*(.012 + WC.windK*.05))%760; g.globalAlpha = .8; g.drawImage(cl, -cs, 40, 800, 200); g.drawImage(cl, 760 - cs, 40, 800, 200); g.globalAlpha = 1;
+  const hz = 430;
+  [[0, '#8fc0cf', 40, .02, -30], [1, '#6aac78', 26, .028, -8]].forEach(([k, col, amp, fq, off]) => { g.fillStyle = col; g.beginPath(); g.moveTo(-20, H + 20); for (let x = -20; x <= W + 20; x += 12) g.lineTo(x, hz + off - amp*(.5 + .5*Math.sin(x*fq + k*2))); g.lineTo(W + 20, H + 20); g.closePath(); g.fill(); });
+  { const mx = 316, my = hz - 64; g.fillStyle = '#f2ece0'; g.beginPath(); g.moveTo(mx - 10, my + 44); g.lineTo(mx - 6, my); g.lineTo(mx + 6, my); g.lineTo(mx + 10, my + 44); g.closePath(); g.fill(); g.save(); g.translate(mx, my - 2); g.rotate(now*.002*(1 + WC.windK*6 + (fev ? 3 : 0))); for (let k = 0; k < 4; k++){ g.rotate(Math.PI/2); g.fillStyle = '#fffaf0'; g.fillRect(2, -3.5, 32, 7); } g.fillStyle = '#6a4a30'; g.beginPath(); g.arc(0, 0, 3, 0, Math.PI*2); g.fill(); g.restore(); }
+  const fg = g.createLinearGradient(0, hz, 0, H); fg.addColorStop(0, '#7cc552'); fg.addColorStop(1, '#3f8a34'); g.fillStyle = fg; g.fillRect(-20, hz, W + 40, H - hz + 20);
+  g.strokeStyle = 'rgba(48,110,40,.85)'; g.lineWidth = 1.4; g.beginPath(); for (let i = 0; i < 130; i++){ const r3 = wcRng(i*7 + 3), x = r3()*W, y = hz + 6 + Math.pow(r3(), 1.3)*(H - hz), sw = Math.sin(now*.003 - x*.02)*5*(1 + WC.windK*3 + (fev ? 1.5 : 0)), h2 = (7 + r3()*11)*(.6 + (y - hz)/(H - hz)); g.moveTo(x, y); g.quadraticCurveTo(x + sw*.4, y - h2*.6, x + sw, y - h2); } g.stroke();
+  for (let i = 0; i < 16; i++){ const r3 = wcRng(i*41 + 5), sp = .03 + r3()*.03 + WC.windK*.15, x = ((r3()*(W + 80) + now*sp)%(W + 80)) - 40, y = 30 + r3()*(H*.62) + Math.sin(now*.002 + i)*12; wcSeed(x, y, .9 + r3()*.5, Math.sin(now*.003 + i)*.5, .85); }
+  WC.gusts = WC.gusts.filter(q => now - q.t < 520); WC.gusts.forEach(q => { const e = (now - q.t)/520; g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; for (let k = -3; k <= 3; k++){ const ox = -q.uy*k*14, oy = q.ux*k*14, D = 700, s0 = -D*.6 + e*D*1.1, s1 = s0 + D*.5, gg = g.createLinearGradient(q.x + q.ux*s0, q.y + q.uy*s0, q.x + q.ux*s1, q.y + q.uy*s1); gg.addColorStop(0, 'rgba(255,255,255,0)'); gg.addColorStop(1, q.gold ? `rgba(255,214,110,${(1 - e)*(.95 - Math.abs(k)*.12)})` : `rgba(255,255,255,${(1 - e)*(.95 - Math.abs(k)*.12)})`); g.strokeStyle = gg; g.lineWidth = 5 - Math.abs(k); g.beginPath(); g.moveTo(q.x + q.ux*s0 + ox, q.y + q.uy*s0 + oy); g.lineTo(q.x + q.ux*s1 + ox, q.y + q.uy*s1 + oy); g.stroke(); } g.restore(); });
+  WC.parts = WC.parts.filter(p => p.life < p.max); WC.parts.forEach(p => { p.life++; p.x += p.vx; p.y += p.vy; p.vx *= .97; p.vy = p.vy*.97 + .04; p.rot += .1; const al = 1 - p.life/p.max; if (p.seed) wcSeed(p.x, p.y, 1.1, p.rot, al); else { g.save(); g.translate(p.x, p.y); g.rotate(p.rot); g.fillStyle = `rgba(130,200,90,${al})`; g.beginPath(); g.ellipse(0, 0, 6, 2.6, 0, 0, Math.PI*2); g.fill(); g.restore(); } });
+  if (WC.run && G && G.cur && now >= G.cur.ts){ const a = G.cur, ax = W/2, ay = WCAY, spinning = a.kind === 'spin' && now < a.ts + a.spin, e = spinning ? 0 : Math.min(1, (now - a.ts - a.spin)/a.win), pop = Math.min(1, (now - a.ts)/120), R = 74, col = wcCol(a.kind);
+    g.save(); g.fillStyle = 'rgba(255,255,255,.8)'; g.beginPath(); g.arc(ax, ay, R + 12, 0, Math.PI*2); g.fill(); g.lineWidth = 8; g.strokeStyle = 'rgba(29,95,168,.15)'; g.beginPath(); g.arc(ax, ay, R, 0, Math.PI*2); g.stroke(); if (!spinning){ g.strokeStyle = e > .7 ? '#ff5a4e' : col; g.beginPath(); g.arc(ax, ay, R, -Math.PI/2, -Math.PI/2 + Math.PI*2*(1 - e)); g.stroke(); }
+    const base = Math.atan2(WCD[a.d][1], WCD[a.d][0]), ang = spinning ? base + (1 - (now - a.ts)/a.spin)*Math.PI*4 : base; g.translate(ax, ay); g.rotate(ang); g.scale(pop, pop); g.fillStyle = col; wcArrow(g, 1); g.fill(); g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,.95)'; g.stroke(); if (a.kind === 'dbl'){ g.translate(-26, 0); g.globalAlpha = .55; wcArrow(g, .7); g.fill(); } g.restore();
+    const lab = a.kind === 'rev' ? '반대로!' : a.kind === 'dbl' ? `두 번! (${a.need})` : a.kind === 'spin' ? (spinning ? '기다려…' : '지금!') : a.kind === 'gold' ? '×3' : '';
+    if (lab){ g.font = '22px "Do Hyeon", sans-serif'; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = 'rgba(20,50,90,.55)'; g.fillStyle = '#ffffff'; g.strokeText(lab, ax, ay + R + 38); g.fillText(lab, ax, ay + R + 38); }
+    const nx = G.next; if (nx){ g.save(); g.globalAlpha = .55; g.translate(ax + R + 40, ay - R - 10); g.rotate(Math.atan2(WCD[nx.d][1], WCD[nx.d][0])); g.scale(.3, .3); g.fillStyle = wcCol(nx.kind); wcArrow(g, 1); g.fill(); g.restore(); } }
+  WC.texts = WC.texts.filter(t => now - t.t < 900); WC.texts.forEach(t => { const e = (now - t.t)/900; g.save(); g.globalAlpha = 1 - e*e; g.font = `${t.big ? 28 : 22}px "Do Hyeon", sans-serif`; g.textAlign = 'center'; g.lineWidth = 5; g.strokeStyle = 'rgba(20,50,90,.6)'; g.strokeText(t.s, t.x, t.y - e*30); g.fillStyle = t.c; g.fillText(t.s, t.x, t.y - e*30); g.restore(); });
+  g.textAlign = 'left'; g.lineWidth = 5; g.strokeStyle = 'rgba(20,50,90,.5)';
+  if (G){ g.font = '34px "Do Hyeon", sans-serif'; g.fillStyle = '#ffffff'; g.strokeText(G.score.toLocaleString(), 18, 46); g.fillText(G.score.toLocaleString(), 18, 46);
+    g.font = '17px "Do Hyeon", sans-serif'; const sub = `레벨 ${G.lv}${G.combo ? ` · ${G.combo} 연속` : ''}${G.fever > 0 ? ' · 돌풍 ×2' : ''}`; g.strokeText(sub, 18, 70); g.fillStyle = G.fever > 0 ? '#ffe08a' : '#ffffff'; g.fillText(sub, 18, 70);
+    for (let i = 0; i < 3; i++){ const x = W - 30 - i*30, y = 34, alive = i < G.lives; g.save(); g.translate(x, y); g.rotate(-.6); g.fillStyle = alive ? '#5cc04a' : 'rgba(255,255,255,.35)'; g.beginPath(); g.ellipse(0, 0, 12, 6, 0, 0, Math.PI*2); g.fill(); g.restore(); }
+    if (G.fever > 0){ const left = Math.max(0, (G.feverT - now)/6000); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(18, 80, 130, 6); g.fillStyle = '#ffc83a'; g.fillRect(18, 80, 130*left, 6); } }
+  if (!WC.run){ g.fillStyle = 'rgba(10,30,60,.35)'; g.fillRect(-20, -20, W + 40, H + 40); g.textAlign = 'center'; g.font = '44px "Do Hyeon", sans-serif'; g.lineWidth = 7; g.strokeStyle = 'rgba(20,50,90,.6)'; g.fillStyle = '#ffffff';
+    const title = G ? '바람이 멎었어요' : '바람 가르기'; g.strokeText(title, W/2, 230); g.fillText(title, W/2, 230);
+    g.font = '19px "Do Hyeon", sans-serif'; g.lineWidth = 4; const lines = G ? [`${G.score.toLocaleString()}점 · ${G.hits}번 가름 · 최대 ${G.maxCombo} 연속`, WC.reward, `최고 ${(S.wcBest || 0).toLocaleString()}점`] : ['파랑: 그 방향 · 빨강: 반대 방향', '금: 점수 ×3 · 보라: 두 번 · 초록: 멈추면', '누르기만 하면 안 돼요', S.wcBest ? `최고 ${S.wcBest.toLocaleString()}점` : ''];
+    lines.forEach((l, i) => { if (!l) return; g.strokeText(l, W/2, 280 + i*30); g.fillStyle = i === 1 && G ? '#ffe08a' : '#ffffff'; g.fillText(l, W/2, 280 + i*30); }); }
+  if (WC.flash > .01){ g.fillStyle = `rgba(${WC.flashC},${WC.flash*.5})`; g.fillRect(-20, -20, W + 40, H + 40); WC.flash *= .88; }
+  g.restore(); }
+const wcPt = e => { const r = wcv.getBoundingClientRect(); return {x: (e.clientX - r.left)*WCW/r.width, y: (e.clientY - r.top)*WCH/r.height}; };
+wcv.addEventListener('pointerdown', e => { e.preventDefault(); const p = wcPt(e); WC.ptr = {x: p.x, y: p.y, used: false}; });
+wcv.addEventListener('pointermove', e => { if (!WC.ptr || WC.ptr.used) return; const p = wcPt(e), dx = p.x - WC.ptr.x, dy = p.y - WC.ptr.y; if (Math.hypot(dx, dy) > 34){ WC.ptr.used = true; wcJudge(dx, dy); } });
+addEventListener('pointerup', () => { WC.ptr = null; });
+addEventListener('keydown', e => { if (!WC.on) return; const k = {ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], KeyD: [1, 0], KeyA: [-1, 0], KeyW: [0, -1], KeyS: [0, 1], Numpad6: [1, 0], Numpad4: [-1, 0], Numpad8: [0, -1], Numpad2: [0, 1], Numpad9: [1, -1], Numpad7: [-1, -1], Numpad3: [1, 1], Numpad1: [-1, 1]}[e.code];
+  if (k){ e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) wcJudge(k[0], k[1]); } else if (e.code === 'Escape'){ wcClose(); } }, true);
+$('wcOpen').onclick = wcOpen; $('wcClose').onclick = wcClose; $('wcAgain').onclick = wcStart;
 /* =================== 주사위 굴리기 퍼즐 =================== */
 // 주사위 방향: top(윗면), north(화면 위쪽 면), east(오른쪽 면). 마주보는 면의 합은 7
 const DIRS = {up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0]};
@@ -17379,7 +17670,7 @@ const RK = {cfg: {apiKey: 'AIzaSyAELC-LnihAsgISIST1AOTZxJsoqpXE0rI', authDomain:
 const rkBest = w => (S.world || 1) === w ? S.best : ((S.wSave && S.wSave[w] && S.wSave[w].best) || 0);
 const rkGoldAll = () => { let g = 0; [1, 2, 3, 4].forEach(w => { g += (S.world || 1) === w ? S.gold : ((S.wSave && S.wSave[w] && S.wSave[w].gold) || 0); }); return g; };
 function rkLabel(){ const b4 = rkBest(4), b3 = rkBest(3), b2 = rkBest(2), b1 = rkBest(1);
-  if (b4 > 0 || (S.wSave && S.wSave[4]) || S.world === 4) return '환생 · ' + (b4 > W4C10 ? `4차원 +${b4 - W4C10}` : b4 > W4C9 ? `바람 +${b4 - W4C9}` : b4 > W4C8 ? `뇌운 +${b4 - W4C8}` : b4 > W4C7 ? `성운 +${b4 - W4C7}` : b4 > W4C6 ? `시계탑 +${b4 - W4C6}` : b4 > W4C5 ? `연구소 +${b4 - W4C5}` : b4 > W4C4 ? `축제 +${b4 - W4C4}` : b4 > W4C3 ? `팽이 +${b4 - W4C3}` : b4 > W4C2 ? `설국 +${b4 - W4C2}` : b4 > W4C1 ? `서고 +${b4 - W4C1}` : `선율 +${b4}`);
+  if (b4 > 0 || (S.wSave && S.wSave[4]) || S.world === 4) return '환생 · ' + (b4 > W4C11 ? `글리치 +${b4 - W4C11}` : b4 > W4C10 ? `4차원 +${b4 - W4C10}` : b4 > W4C9 ? `바람 +${b4 - W4C9}` : b4 > W4C8 ? `뇌운 +${b4 - W4C8}` : b4 > W4C7 ? `성운 +${b4 - W4C7}` : b4 > W4C6 ? `시계탑 +${b4 - W4C6}` : b4 > W4C5 ? `연구소 +${b4 - W4C5}` : b4 > W4C4 ? `축제 +${b4 - W4C4}` : b4 > W4C3 ? `팽이 +${b4 - W4C3}` : b4 > W4C2 ? `설국 +${b4 - W4C2}` : b4 > W4C1 ? `서고 +${b4 - W4C1}` : `선율 +${b4}`);
   if (b3 > 0 || S.world === 3) return '2세계 · ' + (b3 > W3C1 ? `보석 +${b3 - W3C1}` : `네온 +${b3}`);
   if (b2 > 0 || S.world === 2) return `균열 +${b2}`;
   return `1세계 +${b1}`; }
