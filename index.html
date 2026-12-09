@@ -1262,6 +1262,7 @@ const isRitual = L => S.world !== 2 && S.world !== 3 && S.world !== 4 && (L === 
 const TARGETS = [3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,12, 0, 7,8,8,9,9,10,10,11,11, 0, 8,8,9,9,10,10,11,11,12, 0,0,0,0,0,0,0,0,0,0,0, 9,9,10,10,11,11,12,12,13, 0, 8,9,9,10,10,11,11,12,12, 0, 7,8,8,9,9,10,10,11,11, 0, 7,7,7,7,7,7,7,7,7, 0, 7,7,7,7,7,7,7,7,7, 0, 9,9,10,10,10,11,11,11,12, 0, 10,10,11,11,11,12,12,13,13, 0, 11,11,12,12,12,13,13,14,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14];
 /* =================== 업데이트 로그 (새 것이 위) =================== */
 const UPDATES = [
+  {v: '7.5.4', t: '가위질 터치 고침', it: ['손가락은 이제 화면 아무 데나 대고 끌면 돼요 · 가위가 손가락이 움직인 만큼 똑같이 따라 움직여요 (종이 아래 빈 곳에서 끌면 손에 안 가려져요)', '가위를 눌러도 반응이 없던 문제 고침']},
   {v: '7.5.3', t: '가위질: 손에 안 가려지게', it: ['손가락으로 할 때는 가위가 손가락보다 조금 위에 떠서 따라와요 · 손가락 아래쪽을 대고 끌면 돼요', '앞으로 오릴 길이 밝게 빛나서 어디로 갈지 바로 보여요']},
   {v: '7.5.2', t: '가위질 쉽게', it: ['점선에서 꽤 벗어나도 안 찢어져요 (허용 범위 넓힘)', '빠르게 쭉 그어도 따라가요 (빨리 움직이면 찢어지던 문제 고침)', '가위 표시를 대충 눌러도 잡혀요 · 시간 늘림 · 선이 덜 구불구불해요 · ✨ 기준도 너그럽게']},
   {v: '7.5', t: '📖 환생 세계 13장 「팝업북 세계」 · 강화 기믹 「가위질」', it: ['재부팅(+140) 다음 강화로 13장이 열려요 · 팝업북 +1 ~ +10', '강화 기믹: 종이에 그려진 점선을 가위 표시부터 끝까지 따라 오려요 · 선에서 벗어나면 찢어져요 · 떼면 그 자리에서 이어 오려요', '선에 딱 붙어 오리면 ✨ · 다 ✨면 두 단계! · 단계가 오르면 선이 더 구불구불해지고 오릴 장이 늘어요', '주사위 6종: 도화지 · 색종이 · 골판지 · 종이 성 · 책갈피 · 이야기책', '배경: 책상 위에 펼친 커다란 책 · 쪽에서 튀어나온 종이 성과 나무 · 실에 매달린 종이 구름과 해', '굴림 「페이지 넘김」: 종이들이 납작 접히고 쪽이 넘어가며 주사위를 튕겨 올렸다가, 착지하면 종이들이 통 튀어 오르고 꽃가루가 흩날려요', '+150 「펼쳐진 세계」: 쪽이 와르르 넘어가고 → 성과 나무가 거대하게 솟고 → 주사위 뒤에서 부채 별이 한 칸씩 펼쳐져 돌다 → 꽃가루 대포!']},
@@ -7694,7 +7695,7 @@ function w4ForgeD(){ const L = S.lv, c = forgeCost(L);
   const k0 = L - W4C12 - 1, n = k0 >= 5 ? 3 : 2; SCI = {L, k0, n, i: 0, rs: Array.from({length: n}, () => ({path: sciPath(k0), prog: 0, dev: [], st: null, tear: null})), t0: perf + 600, ts: perf + 600, lim: Math.max(5500, 7500 - k0*180), drag: false, phase: 'play', tol: Math.max(19, 25 - k0*.6), lx: 0, ly: 0}; mode = 'sci'; cv.style.touchAction = 'none';
   float(`${lvText(L + 1)} 도전 · 점선을 따라 끝까지 오려요`, 450, 26, '#fff4dc', 24); w4pRustle(.012); sciUI(); render(); }
 function sciUI(){ const b = $('sciBox'); if (!SCI){ b.hidden = true; return; } b.hidden = false; const M = SCI, pts = M.rs.map(r => r.st === 'p' ? '✨' : r.st === 'g' ? '✂️' : r.st === 'x' ? '💢' : '○').join(' ');
-  $('sciMsg').innerHTML = M.phase === 'done' ? `<b>${M.rs.every(r => r.st === 'p') ? '✨ 깔끔하게 오렸어요!' : M.rs.some(r => r.st !== 'x') ? '✂️ 오리기 성공' : '💢 종이가 찢어졌어요'}</b> <small>${pts}</small>` : `<b>✂️ 가위 표시에서 시작해 점선을 따라 끝까지 오려요</b> <b class="iv">${pts}</b> <small>손가락으로 하면 가위가 손가락 조금 위에 떠서 따라와요 (손에 안 가려지게) · 선에서 벗어나면 찢어져요 · 떼면 이어서 오려요</small>`; }
+  $('sciMsg').innerHTML = M.phase === 'done' ? `<b>${M.rs.every(r => r.st === 'p') ? '✨ 깔끔하게 오렸어요!' : M.rs.some(r => r.st !== 'x') ? '✂️ 오리기 성공' : '💢 종이가 찢어졌어요'}</b> <small>${pts}</small>` : `<b>✂️ 가위 표시에서 시작해 점선을 따라 끝까지 오려요</b> <b class="iv">${pts}</b> <small>📱 손가락은 화면 아무 데나(종이 아래 빈 곳 추천) 대고 끌면 가위가 똑같이 따라 움직여요 · 🖱️ 마우스는 가위를 잡고 끌어요 · 선에서 벗어나면 찢어져요 · 떼면 이어서 오려요</small>`; }
 function sciNear(r, x, y, from, to){ let best = -1, bd = 1e9; for (let i = Math.max(0, from); i <= Math.min(r.path.length - 1, to); i++){ const d = Math.hypot(r.path[i][0] - x, r.path[i][1] - y); if (d < bd){ bd = d; best = i; } } return [best, bd]; }
 function sciDown(x, y){ const M = SCI; if (!M || M.phase !== 'play' || perf < M.ts) return; const r = M.rs[M.i]; if (!r) return; const p = r.path[r.prog]; if (Math.hypot(p[0] - x, p[1] - y) < 40){ M.drag = true; M.lx = x; M.ly = y; tone(880, .05, 'triangle', .015); } }
 function sciMove(x, y){ const M = SCI; if (!M || !M.drag || M.phase !== 'play') return; const steps = Math.max(1, Math.ceil(Math.hypot(x - M.lx, y - M.ly)/4)), x0 = M.lx, y0 = M.ly; for (let i = 1; i <= steps; i++){ if (!M.drag || M.phase !== 'play') break; sciStep(x0 + (x - x0)*i/steps, y0 + (y - y0)*i/steps); } M.lx = x; M.ly = y; }
@@ -7703,7 +7704,7 @@ function sciStep(x, y){ const M = SCI, r = M.rs[M.i]; if (!r) return;
   if (d > M.tol){ r.st = 'x'; r.tear = [x, y]; M.drag = false; tone(130, .25, 'sawtooth', .02, 70); tone(98, .2, 'sine', .04, null, .05); shake = 8; w4pConf(x, y, 16, 5, 0); sciNext(); return; }
   if (k > r.prog){ for (let i = r.prog; i < k; i++) r.dev.push(d); r.prog = k; if (Math.random() < .25) tone(2600 + Math.random()*800, .02, 'triangle', .004); }
   if (r.prog >= r.path.length - 1){ const avg = r.dev.reduce((s2, v) => s2 + v, 0)/Math.max(1, r.dev.length); r.st = avg < 7 ? 'p' : 'g'; M.drag = false; const e = r.path[r.path.length - 1]; if (r.st === 'p'){ w4pPluck(1047, 0, .024); w4pPluck(1568, .06, .016); } else w4pPluck(784, 0, .022); w4pConf(e[0], e[1], 26, 6); sciNext(); } }
-function sciUp(){ if (SCI) SCI.drag = false; }
+function sciUp(){ if (SCI){ SCI.drag = false; SCI.rel = null; } }
 function sciNext(){ const M = SCI; M.i++; if (M.i >= M.n) sciFinish(); else { M.ts = perf + 600; } sciUI(); }
 function sciFinish(){ const M = SCI; if (!M || M.phase === 'done') return; M.phase = 'done'; M.dt = perf; cv.style.touchAction = ''; M.rs.forEach(r => { if (!r.st) r.st = 'x'; });
   if (M.rs.every(r => r.st === 'p')){ flash = {c: '255,248,230', a: .55}; shake = 10; [784, 988, 1175, 1568].forEach((f2, k) => w4pPluck(f2, k*.06, .016)); w4pConf(SCIX0 + SCIW/2, SCIY0 + SCIH/2, 90, 10); }
@@ -7750,9 +7751,15 @@ async function sciEnd(){ if (!SCI) return;
     if (!protect){ flash = {c: lost ? '30,20,10' : '100,96,90', a: lost ? .4 : .3}; shake = 10 + lost*8; float(lost ? '종이가 구겨졌다… −1' : '살짝 접혔을 뿐', X, Y - 80, lost ? '#e0c8a8' : '#93a3ad', 40); tone(196, .25, 'triangle', .05); tone(147, .3, 'sine', .05, null, .1); }
     log(`${rl} ${tag} · 실패${lost ? ` · ${lvText(L)} → ${lvText(S.lv)}` : ''}`, 'b'); }
   settle(); save(); render(); }
-const sciPt = e => { const r = cv.getBoundingClientRect(), k = W/r.width, x = (e.clientX - r.left)*k, y = (e.clientY - r.top)*H/r.height, off = e.pointerType === 'touch' ? 80*k : 0; if (SCI){ SCI.fx = x; SCI.fy = y; SCI.touch = off > 0; } return [x, y - off]; };
-cv.addEventListener('pointerdown', e => { if (mode !== 'sci') return; e.preventDefault(); sciDown(...sciPt(e)); });
-cv.addEventListener('pointermove', e => { if (mode !== 'sci') return; e.preventDefault(); sciMove(...sciPt(e)); });
+// 손가락: 화면 어디든 대고 끌면 가위가 같은 방향·같은 거리로 움직여요 (손에 가려지지 않게) · 마우스: 커서 자리에서 바로
+const sciPt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left)*W/r.width, (e.clientY - r.top)*H/r.height]; };
+const sciTouch = e => e.pointerType === 'touch' || e.pointerType === 'pen';
+cv.addEventListener('pointerdown', e => { if (mode !== 'sci') return; e.preventDefault(); const M = SCI, [x, y] = sciPt(e); if (!M) return;
+  if (sciTouch(e)){ if (M.phase !== 'play' || perf < M.ts) return; const r = M.rs[M.i]; if (!r || r.st) return; const p = r.path[r.prog]; M.rel = {fx: x, fy: y, sx: p[0], sy: p[1]}; M.fx = x; M.fy = y; M.touch = true; M.drag = true; M.lx = p[0]; M.ly = p[1]; tone(880, .05, 'triangle', .015); }
+  else { M.rel = null; M.touch = false; sciDown(x, y); } });
+cv.addEventListener('pointermove', e => { if (mode !== 'sci') return; e.preventDefault(); const M = SCI, [x, y] = sciPt(e); if (!M) return;
+  if (M.rel && sciTouch(e)){ M.fx = x; M.fy = y; sciMove(M.rel.sx + (x - M.rel.fx), M.rel.sy + (y - M.rel.fy)); } else if (!sciTouch(e)) sciMove(x, y); });
+addEventListener('pointercancel', () => { if (SCI){ SCI.drag = false; SCI.rel = null; } });
 addEventListener('pointerup', () => sciUp());
 /* =================== 2세계 2장 「보석 금고」 (보석 +1 ~ +10) · 20면체 보석 주사위 (눈 1~20) =================== */
 const W3T2 = [20, 22, 23, 25, 26, 28, 29, 31, 32, 34];
