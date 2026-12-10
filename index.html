@@ -1262,6 +1262,7 @@ const isRitual = L => S.world !== 2 && S.world !== 3 && S.world !== 4 && (L === 
 const TARGETS = [3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,12, 0, 7,8,8,9,9,10,10,11,11, 0, 8,8,9,9,10,10,11,11,12, 0,0,0,0,0,0,0,0,0,0,0, 9,9,10,10,11,11,12,12,13, 0, 8,9,9,10,10,11,11,12,12, 0, 7,8,8,9,9,10,10,11,11, 0, 7,7,7,7,7,7,7,7,7, 0, 7,7,7,7,7,7,7,7,7, 0, 9,9,10,10,10,11,11,11,12, 0, 10,10,11,11,11,12,12,13,13, 0, 11,11,12,12,12,13,13,14,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14];
 /* =================== 업데이트 로그 (새 것이 위) =================== */
 const UPDATES = [
+  {v: '7.5.5', t: '팝업북에서 화면 찢어짐 고침', it: ['글리치 월드의 화면 찢어짐 효과가 팝업북 세계에서도 나오던 것 고침']},
   {v: '7.5.4', t: '가위질 터치 고침', it: ['손가락은 이제 화면 아무 데나 대고 끌면 돼요 · 가위가 손가락이 움직인 만큼 똑같이 따라 움직여요 (종이 아래 빈 곳에서 끌면 손에 안 가려져요)', '가위를 눌러도 반응이 없던 문제 고침']},
   {v: '7.5.3', t: '가위질: 손에 안 가려지게', it: ['손가락으로 할 때는 가위가 손가락보다 조금 위에 떠서 따라와요 · 손가락 아래쪽을 대고 끌면 돼요', '앞으로 오릴 길이 밝게 빛나서 어디로 갈지 바로 보여요']},
   {v: '7.5.2', t: '가위질 쉽게', it: ['점선에서 꽤 벗어나도 안 찢어져요 (허용 범위 넓힘)', '빠르게 쭉 그어도 따라가요 (빨리 움직이면 찢어지던 문제 고침)', '가위 표시를 대충 눌러도 잡혀요 · 시간 늘림 · 선이 덜 구불구불해요 · ✨ 기준도 너그럽게']},
@@ -7442,7 +7443,7 @@ function w4SkyC(){
   cx.restore();
 }
 // ---- 화면 후처리: 찢어짐 · RGB 갈라짐 · 픽셀 붕괴 · 재부팅 화면 · 위에서부터 다시 그려짐 (맨 앞에서 한 번)
-function w4vPost(){ const w = cv.width, h = cv.height, sc = w/W;
+function w4vPost(){ const w = cv.width, h = cv.height, sc = w/W; if (VL() > W4C12){ W4V.tear = 0; W4V.rgb = 0; }
   if (!W4V.cc) W4V.cc = document.createElement('canvas'); const c2 = W4V.cc;
   const needCopy = W4V.tear > .01 || W4V.rgb > .01; if (needCopy){ if (c2.width !== w || c2.height !== h){ c2.width = w; c2.height = h; } const g = c2.getContext('2d'); g.clearRect(0, 0, w, h); g.drawImage(cv, 0, 0); }
   cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0);
@@ -7464,7 +7465,7 @@ function w4vFront(){ const X = die.x, Y = die.y - die.h - A*.35, [c1, c2] = w4vC
   if (W4V.flare > .01){ const f = W4V.flare; cx.save(); cx.globalCompositeOperation = 'lighter'; ['255,60,60', '60,255,120', '80,120,255'].forEach((rc, k) => { cx.strokeStyle = `rgba(${rc},${.7*f})`; cx.lineWidth = 3 + f*3; const o = (k - 1)*8*f; cx.beginPath(); cx.moveTo(X - 640, Y + o); cx.lineTo(X + 640, Y + o); cx.stroke(); }); orbNeb(X, Y, 120*f + 20, '255,255,255', .8*f); cx.restore(); }
   w4vPost();
   // 기본 잡음: 가끔 찢어짐
-  if (VL() > W4C11 && !W4V.boot && W4V.reveal < 0 && W4V.fresh < .3) W4V.tear = Math.max(W4V.tear*.85, Math.random() < .012 + W4V.glitch*.2 ? .4 + Math.random()*.4 : 0); }
+  if (VL() > W4C11 && VL() <= W4C12 && !W4V.boot && W4V.reveal < 0 && W4V.fresh < .3) W4V.tear = Math.max(W4V.tear*.85, Math.random() < .012 + W4V.glitch*.2 ? .4 + Math.random()*.4 : 0); }
 function w4vPix(x, y, n, sp, cols){ for (let i = 0; i < n; i++){ const a = Math.random()*Math.PI*2, v = sp*(.3 + Math.random()); W4V.pix.push({x, y, vx: Math.cos(a)*v, vy: Math.sin(a)*v - 3, s: Math.random() < .3 ? 8 : 4, c: cols[i%cols.length], life: 0, max: 50 + Math.random()*50}); } if (W4V.pix.length > 500) W4V.pix.splice(0, W4V.pix.length - 500); }
 function w4vPop(n){ const [c1] = w4vCol(); for (let i = 0; i < n; i++){ const side = Math.random() < .5 ? -1 : 1; W4V.wins.push({x: 450 + side*(150 + Math.random()*220) - 95, y: 30 + Math.random()*300, m: W4VMSG[Math.floor(Math.random()*W4VMSG.length)], t: perf + Math.random()*200, d: 900 + Math.random()*900, c: Math.random() < .5 ? '60,90,200' : '200,60,90'}); } if (W4V.wins.length > 40) W4V.wins.splice(0, W4V.wins.length - 40); }
 const w4vBeep = (f = 1000, d = .06, v = .012, dl = 0) => tone(f, d, 'square', v, null, dl);
