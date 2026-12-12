@@ -353,6 +353,9 @@ body{padding-block:14px 32px}
 .sethid[hidden]{display:none}
 .lkrow{display:flex;align-items:center;gap:10px}
 .lkrow button{padding:8px 12px;font-size:.88rem;flex:none}
+#lkForms,#arForms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#lkForms>.label,#arForms>.label{grid-column:1/-1}
+#lkForms button,#arForms button{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:8px 6px}
 #lkAuto.on{border-color:var(--gold);color:var(--gold);background:rgba(232,185,78,.12)}
 .lkgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-height:420px;overflow:auto;padding-right:2px}
 .volrow{display:flex;align-items:center;gap:8px}.volrow input[type=range]{flex:1;accent-color:#e8b94e}.volrow b{min-width:3em;text-align:right;font-weight:400;color:var(--muted)}
@@ -1262,6 +1265,7 @@ const isRitual = L => S.world !== 2 && S.world !== 3 && S.world !== 4 && (L === 
 const TARGETS = [3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,12, 0, 7,8,8,9,9,10,10,11,11, 0, 8,8,9,9,10,10,11,11,12, 0,0,0,0,0,0,0,0,0,0,0, 9,9,10,10,11,11,12,12,13, 0, 8,9,9,10,10,11,11,12,12, 0, 7,8,8,9,9,10,10,11,11, 0, 7,7,7,7,7,7,7,7,7, 0, 7,7,7,7,7,7,7,7,7, 0, 9,9,10,10,10,11,11,11,12, 0, 10,10,11,11,11,12,12,13,13, 0, 11,11,12,12,12,13,13,14,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14];
 /* =================== 업데이트 로그 (새 것이 위) =================== */
 const UPDATES = [
+  {v: '7.5.8', t: '아다만트 모습 버튼 정리', it: ['외형 탭의 아다만트 · 오락실 모습 버튼이 화면 밖으로 넘치지 않게 두 줄로 나눴어요']},
   {v: '7.5.7', t: '균열 · 2세계에서도 외형 고르기', it: ['외형 탭에서 균열과 2세계도 지금까지 열어 본 주사위 모습을 골라 쓸 수 있어요 · 배경과 굴리기 모션도 같이 바뀌어요 (판정·골드는 실제 단계 그대로)']},
   {v: '7.5.6', t: '랭킹 연결 아끼기', it: ['랭킹은 올리거나 볼 때만 잠깐 서버에 연결하고 바로 끊어요 · 게임을 켜 둔 사람이 많아도 랭킹이 막히지 않아요']},
   {v: '7.5.5', t: '팝업북에서 화면 찢어짐 고침', it: ['글리치 월드의 화면 찢어짐 효과가 팝업북 세계에서도 나오던 것 고침']},
