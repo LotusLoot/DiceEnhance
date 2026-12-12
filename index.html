@@ -1262,6 +1262,7 @@ const isRitual = L => S.world !== 2 && S.world !== 3 && S.world !== 4 && (L === 
 const TARGETS = [3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,12, 0, 7,8,8,9,9,10,10,11,11, 0, 8,8,9,9,10,10,11,11,12, 0,0,0,0,0,0,0,0,0,0,0, 9,9,10,10,11,11,12,12,13, 0, 8,9,9,10,10,11,11,12,12, 0, 7,8,8,9,9,10,10,11,11, 0, 7,7,7,7,7,7,7,7,7, 0, 7,7,7,7,7,7,7,7,7, 0, 9,9,10,10,10,11,11,11,12, 0, 10,10,11,11,11,12,12,13,13, 0, 11,11,12,12,12,13,13,14,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14];
 /* =================== 업데이트 로그 (새 것이 위) =================== */
 const UPDATES = [
+  {v: '7.5.6', t: '랭킹 연결 아끼기', it: ['랭킹은 올리거나 볼 때만 잠깐 서버에 연결하고 바로 끊어요 · 게임을 켜 둔 사람이 많아도 랭킹이 막히지 않아요']},
   {v: '7.5.5', t: '팝업북에서 화면 찢어짐 고침', it: ['글리치 월드의 화면 찢어짐 효과가 팝업북 세계에서도 나오던 것 고침']},
   {v: '7.5.4', t: '가위질 터치 고침', it: ['손가락은 이제 화면 아무 데나 대고 끌면 돼요 · 가위가 손가락이 움직인 만큼 똑같이 따라 움직여요 (종이 아래 빈 곳에서 끌면 손에 안 가려져요)', '가위를 눌러도 반응이 없던 문제 고침']},
   {v: '7.5.3', t: '가위질: 손에 안 가려지게', it: ['손가락으로 할 때는 가위가 손가락보다 조금 위에 떠서 따라와요 · 손가락 아래쪽을 대고 끌면 돼요', '앞으로 오릴 길이 밝게 빛나서 어디로 갈지 바로 보여요']},
@@ -17900,16 +17901,19 @@ function rkStart(){ if (RK.starting) return RK.starting; RK.starting = (async ()
     if (!window.firebase){ const V = 'https://cdn.jsdelivr.net/npm/firebase@10.12.2/'; await rkTimeout(rkLoad(V + 'firebase-app-compat.js'), 8000); await rkTimeout(Promise.all([rkLoad(V + 'firebase-auth-compat.js'), rkLoad(V + 'firebase-database-compat.js')]), 8000); }
     const app = firebase.apps.find(a => a.name === 'dice') || firebase.initializeApp(RK.cfg, 'dice'), au2 = app.auth();
     const cred = au2.currentUser ? {user: au2.currentUser} : await rkTimeout(au2.signInAnonymously(), 8000);
-    RK.uid = cred.user.uid; RK.fb = app.database(); await rkTimeout(RK.fb.ref(RK.path).limitToFirst(1).get(), 8000); RK.mode = 'fb'; return; } catch(e){ RK.err = String(e && (e.code || e.message) || e); }
+    RK.uid = cred.user.uid; RK.fb = app.database(); await rkTimeout(RK.fb.ref(RK.path).limitToFirst(1).get(), 8000); RK.mode = 'fb'; rkIdle(); return; } catch(e){ RK.err = String(e && (e.code || e.message) || e); }
   // 2) Claude 안: 아티팩트 공유 저장소
   try { const c = window.claude; if (c && c.use){ const [db, u] = await Promise.all([c.use('db'), c.use('user')]); if (db && u){ RK.uid = await u.id(); RK.cdb = db; RK.mode = 'claude'; RK.err = ''; return; } } } catch(e){ RK.err = String(e && (e.code || e.message) || e); }
   RK.mode = 'none'; })(); return RK.starting; }
+RK.use = 0; RK.offT = 0;
+function rkIdle(){ clearTimeout(RK.offT); RK.offT = setTimeout(() => { if (!RK.use && RK.fb) try { RK.fb.goOffline(); } catch(e){} }, 1500); }
+async function rkFb(fn){ RK.use++; clearTimeout(RK.offT); try { RK.fb.goOnline(); } catch(e){} try { return await fn(); } finally { RK.use--; if (!RK.use) rkIdle(); } }
 async function rkPush(force){ await rkStart(); if (RK.mode === 'none' || !RK.uid || RK.busy) return; const m = rkMine(), key = [m.nick, m.prog, m.label, m.rolls, Math.round(Math.log10(m.gold + 1)*20)].join('|'); if (!force && key === RK.last) return;
-  RK.busy = true; try { if (RK.mode === 'fb') await RK.fb.ref(RK.path + '/' + RK.uid).set(m); else await RK.cdb.doc('rank/' + RK.uid).set(m); RK.last = key; } catch(e){ RK.err = String(e && (e.code || e.message) || e); } RK.busy = false; }
+  RK.busy = true; try { if (RK.mode === 'fb') await rkFb(() => rkTimeout(RK.fb.ref(RK.path + '/' + RK.uid).set(m), 10000)); else await RK.cdb.doc('rank/' + RK.uid).set(m); RK.last = key; } catch(e){ RK.err = String(e && (e.code || e.message) || e); } RK.busy = false; }
 const rkSoon = () => { clearTimeout(RK.tm); RK.tm = setTimeout(() => rkPush(false), 20000); };
 async function rkPull(){ await rkStart(); const f = RK.tab; $('rkMsg').textContent = '불러오는 중…';
   try { let rows = [];
-    if (RK.mode === 'fb'){ const snap = await rkTimeout(RK.fb.ref(RK.path).orderByChild(f).limitToLast(50).get(), 10000); snap.forEach(ch => { rows.push(Object.assign({id: ch.key}, ch.val())); }); }
+    if (RK.mode === 'fb'){ const snap = await rkFb(() => rkTimeout(RK.fb.ref(RK.path).orderByChild(f).limitToLast(50).get(), 10000)); snap.forEach(ch => { rows.push(Object.assign({id: ch.key}, ch.val())); }); }
     else if (RK.mode === 'claude'){ const q = await rkTimeout(RK.cdb.collection('rank').orderBy(f, 'desc').limit(50).get(), 10000); rows = q.docs.map(d => Object.assign({id: d.id}, d.data())); }
     else { $('rkMsg').textContent = '랭킹 서버에 연결하지 못했어요' + (RK.err ? ` (${RK.err})` : ''); rkDraw([]); return; }
     rows = rows.filter(r => r && typeof r[f] === 'number').sort((a, b) => b[f] - a[f]); RK.rows = rows; RK.loaded = Date.now(); rkDraw(rows);
