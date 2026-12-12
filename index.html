@@ -1262,6 +1262,7 @@ const isRitual = L => S.world !== 2 && S.world !== 3 && S.world !== 4 && (L === 
 const TARGETS = [3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,12, 0, 7,8,8,9,9,10,10,11,11, 0, 8,8,9,9,10,10,11,11,12, 0,0,0,0,0,0,0,0,0,0,0, 9,9,10,10,11,11,12,12,13, 0, 8,9,9,10,10,11,11,12,12, 0, 7,8,8,9,9,10,10,11,11, 0, 7,7,7,7,7,7,7,7,7, 0, 7,7,7,7,7,7,7,7,7, 0, 9,9,10,10,10,11,11,11,12, 0, 10,10,11,11,11,12,12,13,13, 0, 11,11,12,12,12,13,13,14,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14, 0, 11,11,12,12,12,13,13,13,14];
 /* =================== 업데이트 로그 (새 것이 위) =================== */
 const UPDATES = [
+  {v: '7.5.7', t: '균열 · 2세계에서도 외형 고르기', it: ['외형 탭에서 균열과 2세계도 지금까지 열어 본 주사위 모습을 골라 쓸 수 있어요 · 배경과 굴리기 모션도 같이 바뀌어요 (판정·골드는 실제 단계 그대로)']},
   {v: '7.5.6', t: '랭킹 연결 아끼기', it: ['랭킹은 올리거나 볼 때만 잠깐 서버에 연결하고 바로 끊어요 · 게임을 켜 둔 사람이 많아도 랭킹이 막히지 않아요']},
   {v: '7.5.5', t: '팝업북에서 화면 찢어짐 고침', it: ['글리치 월드의 화면 찢어짐 효과가 팝업북 세계에서도 나오던 것 고침']},
   {v: '7.5.4', t: '가위질 터치 고침', it: ['손가락은 이제 화면 아무 데나 대고 끌면 돼요 · 가위가 손가락이 움직인 만큼 똑같이 따라 움직여요 (종이 아래 빈 곳에서 끌면 손에 안 가려져요)', '가위를 눌러도 반응이 없던 문제 고침']},
@@ -17744,7 +17745,7 @@ const LOOKS4 = W4MATS.slice();
 let lkBuilt = -1, lkSel = 'x';
 function lookRender(){
   const top = Math.max(S.best, S.lv), sel = S.lookLv == null ? null : S.lookLv;
-  const fk = top + ':' + F3() + ':' + (S.world || 1), LK = S.world === 4 ? LOOKS4 : LOOKS;
+  const fk = top + ':' + F3() + ':' + (S.world || 1), LK = S.world === 4 ? LOOKS4 : S.world === 3 ? W3MATS.slice() : S.world === 2 ? W2MATS.slice() : LOOKS;
   $('lkForms').hidden = top < MAX10;
   if (top >= MAX10 && $('lkForms').dataset.f !== String(F3())){ $('lkForms').dataset.f = F3(); $('lkForms').innerHTML = '<span class="label" style="white-space:nowrap">아다만트 모습</span>' + CR_FORMS.map((m, i) => `<button class="btn-ghost${i === F3() ? ' on' : ''}" data-f3="${i}" style="${i === F3() ? `border-color:${m.c};color:${m.c}` : ''}">${m.e} ${m.n}</button>`).join(''); }
   $('arForms').hidden = top < MAX14;
@@ -17755,7 +17756,7 @@ function lookRender(){
     $('lkGrid').querySelectorAll('.lkc').forEach(el => { const L = +el.dataset.lk, cv2 = el.querySelector('canvas'), g = cv2.getContext('2d'); if (L > top) return;
       const k = look(L, 'base'), sc = .62, Y0 = 82; if (k.aura) drawAura(g, 60, Y0 - A*.35*sc, Y0 + A*.62*sc, sc, k, 1000);
       renderDie(g, {x: 60, y: Y0, h: 0, scale: sc, rx: TARGET[5][0] - .22, ry: TARGET[5][1] + .62, rz: 0, extra: 0, sq: 0, glow: 0, L, skin: 'base', t: 1000, noAura: true}); }); }
-  $('lkGrid').hidden = S.world === 2 || S.world === 3;
+  $('lkGrid').hidden = false;
   const key = String(sel) + S.skin;
   if (lkSel !== key){ lkSel = key;
     $('lkGrid').querySelectorAll('.lkc').forEach(el => el.classList.toggle('on', sel != null && +el.dataset.lk === sel));
